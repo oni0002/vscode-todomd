@@ -1,0 +1,9 @@
+out
+dist
+node_modules
+.agents/
+.claude/
+.vscode/
+.vscode-test/
+*.vsix
+test

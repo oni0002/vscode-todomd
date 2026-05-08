@@ -1,0 +1,31 @@
+// Symbols
+export const CONTEXT_SYMBOL = '@';
+export const PROJECT_SYMBOL = '+';
+export const TAG_SYMBOL = '#';
+
+// Metadata keys
+export const DUE_KEY = 'due';
+export const COMPLETED_KEY = 'completed';
+
+// Task lines: "- [ ] " or "- [x] "
+export const TASK_LINE_PATTERN = /^\s*-\s*\[([ xX])\]/;
+// Completed Task lines: "- [x] " or "- [X] "
+export const COMPLETED_TASK_PATTERN = /^\s*-\s*\[[xX]\]/;
+// List lines that are NOT tasks: "- "
+export const LIST_LINE_PATTERN = /^\s*-\s+(?!\[[ xX]\])/;
+// Projects: +Project
+export const PROJECT_PATTERN = /(?:^|\s)\+([a-zA-Z0-9_-]+)/g;
+// Contexts: @Context
+export const CONTEXT_PATTERN = /(?:^|\s)@([a-zA-Z0-9_-]+)/g;
+// Priority: (A) - (Z) at the beginning of the text
+export const PRIORITY_PATTERN = /^\s*(\([A-Z]\))\s+/;
+// Metadata: key:value
+export const META_PATTERN = /[a-zA-Z][a-zA-Z0-9_-]*:[^\s]+/g;
+// Tags: #tag
+export const TAG_PATTERN = /(^|\s)#([a-zA-Z0-9_-]+)/g;
+// due:YYYY-MM-DD value
+export const DUE_VALUE_PATTERN = /due:\d{4}-\d{2}-\d{2}/;
+// due:YYYY-MM-DD removal (with optional leading whitespace)
+export const REMOVE_DUE_PATTERN = /\s*due:\d{4}-\d{2}-\d{2}/;
+// completed:YYYY-MM-DD value (with optional leading whitespace, global)
+export const COMPLETED_VALUE_PATTERN = /\s*completed:\d{4}-\d{2}-\d{2}/g;
