@@ -3,7 +3,7 @@ import { TodoStore } from '../core/todo-store';
 import { TaskItem } from '../core/task-item';
 import { renameMetadata } from '../editor/rename';
 import { Config } from '../core/config';
-import { MetadataTypeDef } from '../core/metadata-types';
+import { MetadataKind, MetadataTypeDef } from '../core/metadata-types';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
 import { wireTreeView } from './tree-view-helpers';
@@ -109,12 +109,12 @@ export class MetadataTreeItem extends vscode.TreeItem {
         public readonly name: string,
         public readonly count: number,
         iconName: string,
-        contextValueName: string
+        kind: MetadataKind,
     ) {
         super(name, vscode.TreeItemCollapsibleState.Collapsed);
         this.description = String(count);
-        this.id = `${contextValueName}:${name}`;
-        this.contextValue = contextValueName;
+        this.id = `${kind}:${name}`;
+        this.contextValue = kind;
         this.iconPath = new vscode.ThemeIcon(iconName);
     }
 }
