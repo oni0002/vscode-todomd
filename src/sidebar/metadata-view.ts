@@ -7,6 +7,7 @@ import { MetadataTypeDef } from '../core/metadata-types';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
 import { wireTreeView } from './tree-view-helpers';
+import { registerCommand } from '../shared/command-utils';
 
 type MetadataElement = MetadataTreeItem | TaskTreeItem;
 
@@ -30,8 +31,10 @@ export class MetadataView implements vscode.TreeDataProvider<MetadataElement> {
         });
         wireTreeView(context, this.treeView, store, config, () => this.refresh());
         context.subscriptions.push(
-            vscode.commands.registerCommand(typeDef.expandAllCommand, () => this.expandAll()),
-            vscode.commands.registerCommand(typeDef.renameCommand, (item: MetadataTreeItem) => this.rename(item))
+            registerCommand(typeDef.expandAllCommand, `Failed to expand all ${typeDef.kind}s`,
+                () => this.expandAll()),
+            registerCommand(typeDef.renameCommand, `Failed to rename ${typeDef.kind}`,
+                (item: MetadataTreeItem) => this.rename(item)),
         );
     }
 
@@ -58,12 +61,8 @@ export class MetadataView implements vscode.TreeDataProvider<MetadataElement> {
         });
         if (!newName || newName === item.name) { return; }
 
-        try {
-            const success = await renameMetadata(this.config, item.name, newName, [this.typeDef.symbol]);
-            if (!success) { vscode.window.showErrorMessage(`Failed to rename.`); }
-        } catch (e) {
-            vscode.window.showErrorMessage(`Failed to open todo file for renaming.`);
-        }
+        const success = await renameMetadata(this.config, item.name, newName, [this.typeDef.symbol]);
+        if (!success) { vscode.window.showErrorMessage(`Failed to rename.`); }
     }
 
     getTreeItem(element: MetadataElement): vscode.TreeItem { return element; }

@@ -8,6 +8,7 @@ import { Filter, matchesFilter, describeFilter } from './filters';
 import { SortType, Sorter, createSorter } from './sorters';
 import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
 import { wireTreeView } from './tree-view-helpers';
+import { registerCommand } from '../shared/command-utils';
 
 export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
     private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | undefined | null | void>();
@@ -50,20 +51,20 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
 
     private registerCommands() {
         this.context.subscriptions.push(
-            vscode.commands.registerCommand('todomd.view.toggleFlat', () => this.toggleFlat()),
-            vscode.commands.registerCommand('todomd.view.toggleTree', () => this.toggleFlat()),
-            vscode.commands.registerCommand('todomd.view.sort.none', () => this.updateSort(undefined)),
-            vscode.commands.registerCommand('todomd.view.sort.priority', () => this.updateSort('Priority')),
-            vscode.commands.registerCommand('todomd.view.sort.dueDate', () => this.updateSort('DueDate')),
-            vscode.commands.registerCommand('todomd.view.filter.tag', () => this.promptFilter('tag')),
-            vscode.commands.registerCommand('todomd.view.filter.project', () => this.promptFilter('project')),
-            vscode.commands.registerCommand('todomd.view.filter.context', () => this.promptFilter('context')),
-            vscode.commands.registerCommand('todomd.view.filter.clear', () => {
+            registerCommand('todomd.view.toggleFlat', 'Failed to toggle flat view', () => this.toggleFlat()),
+            registerCommand('todomd.view.toggleTree', 'Failed to toggle tree view', () => this.toggleFlat()),
+            registerCommand('todomd.view.sort.none', 'Failed to clear sort', () => this.updateSort(undefined)),
+            registerCommand('todomd.view.sort.priority', 'Failed to sort by priority', () => this.updateSort('Priority')),
+            registerCommand('todomd.view.sort.dueDate', 'Failed to sort by due date', () => this.updateSort('DueDate')),
+            registerCommand('todomd.view.filter.tag', 'Failed to filter by tag', () => this.promptFilter('tag')),
+            registerCommand('todomd.view.filter.project', 'Failed to filter by project', () => this.promptFilter('project')),
+            registerCommand('todomd.view.filter.context', 'Failed to filter by context', () => this.promptFilter('context')),
+            registerCommand('todomd.view.filter.clear', 'Failed to clear filter', () => {
                 this.clearFilter();
                 this.updateViewDescription();
             }),
-            vscode.commands.registerCommand('todomd.view.hideCompleted', () => this.toggleHideCompleted()),
-            vscode.commands.registerCommand('todomd.view.showCompleted', () => this.toggleHideCompleted()),
+            registerCommand('todomd.view.hideCompleted', 'Failed to hide completed', () => this.toggleHideCompleted()),
+            registerCommand('todomd.view.showCompleted', 'Failed to show completed', () => this.toggleHideCompleted()),
         );
     }
 

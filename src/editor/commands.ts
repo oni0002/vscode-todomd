@@ -5,57 +5,38 @@ import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
 import { isTodoEditor } from '../shared/file-matcher';
 import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
-
-function wrapCommand<A extends unknown[]>(
-    label: string,
-    handler: (...args: A) => Promise<void> | void,
-): (...args: A) => Promise<void> {
-    return async (...args: A) => {
-        try {
-            await handler(...args);
-        } catch (error) {
-            const detail = error instanceof Error ? error.message : String(error);
-            vscode.window.showErrorMessage(`${label}: ${detail}`);
-        }
-    };
-}
+import { registerCommand } from '../shared/command-utils';
 
 export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: Config) {
     context.subscriptions.push(
-        vscode.commands.registerCommand('todomd.toggle',
-            wrapCommand('Failed to toggle task', () => runToggle(config))),
-        vscode.commands.registerCommand('todomd.setPriority',
-            wrapCommand('Failed to set priority', () => pickAndSetPriority(config))),
-        vscode.commands.registerCommand('todomd.setDue',
-            wrapCommand('Failed to set due date', () => pickAndSetDueDate(config))),
-        vscode.commands.registerCommand('todomd.setContext',
-            wrapCommand('Failed to set context', () => pickAndAddMetadata(todo, 'context', config))),
-        vscode.commands.registerCommand('todomd.setProject',
-            wrapCommand('Failed to set project', () => pickAndAddMetadata(todo, 'project', config))),
-        vscode.commands.registerCommand('todomd.setTag',
-            wrapCommand('Failed to set tag', () => pickAndAddMetadata(todo, 'tag', config))),
+        registerCommand('todomd.toggle', 'Failed to toggle task', () => runToggle(config)),
+        registerCommand('todomd.setPriority', 'Failed to set priority', () => pickAndSetPriority(config)),
+        registerCommand('todomd.setDue', 'Failed to set due date', () => pickAndSetDueDate(config)),
+        registerCommand('todomd.setContext', 'Failed to set context', () => pickAndAddMetadata(todo, 'context', config)),
+        registerCommand('todomd.setProject', 'Failed to set project', () => pickAndAddMetadata(todo, 'project', config)),
+        registerCommand('todomd.setTag', 'Failed to set tag', () => pickAndAddMetadata(todo, 'tag', config)),
     );
 }
 
 function activeTodoEditor(config: Config): vscode.TextEditor | undefined {
     const editor = vscode.window.activeTextEditor;
-    if (!editor || !isTodoEditor(editor, config.todoFile)) {return undefined;}
+    if (!editor || !isTodoEditor(editor, config.todoFile)) { return undefined; }
     return editor;
 }
 
 async function runToggle(config: Config) {
     const editor = activeTodoEditor(config);
-    if (!editor) {return;}
+    if (!editor) { return; }
     await toggleTask(editor, config.recordCompletionDate);
 }
 
 async function pickAndSetPriority(config: Config) {
     const editor = activeTodoEditor(config);
-    if (!editor) {return;}
+    if (!editor) { return; }
 
     const priorities = Array.from({ length: 26 }, (_, i) => `(${String.fromCharCode(65 + i)})`);
     const selected = await vscode.window.showQuickPick(['(None)', ...priorities], { placeHolder: 'Select Priority' });
-    if (!selected) {return;}
+    if (!selected) { return; }
 
     const priority = selected === '(None)' ? '' : selected;
     await setPriority(editor, priority);
@@ -63,7 +44,7 @@ async function pickAndSetPriority(config: Config) {
 
 async function pickAndSetDueDate(config: Config) {
     const editor = activeTodoEditor(config);
-    if (!editor) {return;}
+    if (!editor) { return; }
 
     const { current, today } = getDueDate(editor);
     const presets = getFormattedDuePresets();
@@ -77,7 +58,7 @@ async function pickAndSetDueDate(config: Config) {
         { label: '$(pencil) Custom', description: '', detail: 'Enter manually' }
     ];
     const selected = await vscode.window.showQuickPick(items, { placeHolder: 'Select Due Date' });
-    if (!selected) {return;}
+    if (!selected) { return; }
 
     let input = selected.description;
     if (selected.label === '$(pencil) Custom') {
@@ -87,14 +68,14 @@ async function pickAndSetDueDate(config: Config) {
             prompt: 'Set Due Date (YYYY-MM-DD)'
         });
     }
-    if (input === undefined) {return;}
+    if (input === undefined) { return; }
 
     await setDueDate(editor, input || '');
 }
 
 async function pickAndAddMetadata(store: TodoStore, kind: MetadataKind, config: Config) {
     const editor = activeTodoEditor(config);
-    if (!editor) {return;}
+    if (!editor) { return; }
 
     interface MetadataPickItem extends vscode.QuickPickItem {
         value?: string;
@@ -111,14 +92,14 @@ async function pickAndAddMetadata(store: TodoStore, kind: MetadataKind, config: 
     ];
 
     const selected = await vscode.window.showQuickPick(quickPickItems, { placeHolder: `Select ${kind}` });
-    if (!selected) {return;}
+    if (!selected) { return; }
 
     let value = selected.value;
     if (selected.type === 'new') {
         const input = await vscode.window.showInputBox({ prompt: `Enter new ${kind} name` });
-        if (!input) {return;}
+        if (!input) { return; }
         value = input;
     }
 
-    if (value) {await addMetadata(editor, symbol, value);}
+    if (value) { await addMetadata(editor, symbol, value); }
 }
