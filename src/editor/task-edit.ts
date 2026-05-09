@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN, DUE_VALUE_PATTERN, REMOVE_DUE_PATTERN, DUE_KEY } from '../shared/constants';
 import { formatDate } from '../shared/date-utils';
-import { getToggledText, updatePriority } from '../shared/text-utils';
+import { escapeRegExp, getToggledText, updatePriority } from '../shared/text-utils';
 
 /**
  * Applies multiple text edits to the given editor in a single operation.
@@ -122,7 +122,7 @@ export async function setDueDate(editor: vscode.TextEditor, date: string): Promi
 
 export async function addMetadata(editor: vscode.TextEditor, prefix: string, value: string): Promise<void> {
     await modifyTask(editor, (text) => {
-        const escaped = (prefix + value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const escaped = escapeRegExp(prefix + value);
         const regex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
         return regex.test(text) ? text : `${text} ${prefix}${value}`;
     });

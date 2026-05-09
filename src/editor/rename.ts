@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { Config } from '../core/config';
+import { escapeRegExp } from '../shared/text-utils';
 
 export async function renameMetadata(
     config: Config,
@@ -15,7 +16,6 @@ export async function renameMetadata(
     const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(todoPath));
     const edit = new vscode.WorkspaceEdit();
 
-    const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const prefixGroup = prefixes.map(escapeRegExp).join('|');
     const regex = new RegExp(`(?<=^|\\s)(${prefixGroup})${escapeRegExp(oldName)}(?=\\s|$)`, 'g');
 

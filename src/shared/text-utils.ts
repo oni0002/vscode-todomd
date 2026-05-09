@@ -27,6 +27,10 @@ export function updatePriority(text: string, value: string | undefined): string 
     return result;
 }
 
+export function escapeRegExp(str: string): string {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function getIndentLevel(text: string, tabSize = 1): number {
     const match = text.match(/^(\s*)/);
     if (!match) { return 0; }
