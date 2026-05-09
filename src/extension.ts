@@ -6,8 +6,8 @@ import { setupCompletion } from './editor/completion';
 import { setupEditorCommands } from './editor/commands';
 import { setupEditorEvents } from './editor/events';
 import { setupFileWatcher } from './core/watcher';
-import { TasksView } from './sidebar/tasks-view';
-import { MetadataView } from './sidebar/metadata-view';
+import { setupTasksView } from './sidebar/tasks-view';
+import { setupMetadataView } from './sidebar/metadata-view';
 import { METADATA_TYPES } from './core/metadata-types';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -20,10 +20,10 @@ export function activate(context: vscode.ExtensionContext) {
     setupDecorator(context, configStore);
     setupCompletion(context, todoStore, configStore);
     setupFileWatcher(context, configStore, todoStore);
-    new TasksView(context, configStore, todoStore);
-    new MetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
-    new MetadataView(context, todoStore, configStore, METADATA_TYPES.project);
-    new MetadataView(context, todoStore, configStore, METADATA_TYPES.context);
+    setupTasksView(context, configStore, todoStore);
+    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
+    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.project);
+    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.context);
 
     todoStore.refresh();
 }

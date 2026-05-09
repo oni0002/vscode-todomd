@@ -11,7 +11,16 @@ import { registerCommand } from '../shared/command-utils';
 
 type MetadataElement = MetadataTreeItem | TaskTreeItem;
 
-export class MetadataView implements vscode.TreeDataProvider<MetadataElement> {
+export function setupMetadataView(
+    context: vscode.ExtensionContext,
+    store: TodoStore,
+    config: Config,
+    typeDef: MetadataTypeDef,
+): void {
+    new MetadataView(context, store, config, typeDef);
+}
+
+class MetadataView implements vscode.TreeDataProvider<MetadataElement> {
     private readonly _onDidChangeTreeData = new vscode.EventEmitter<MetadataElement | undefined | null | void>();
     public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
     public refresh(): void { this._onDidChangeTreeData.fire(); }

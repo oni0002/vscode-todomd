@@ -10,7 +10,11 @@ import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
 import { wireTreeView } from './tree-view-helpers';
 import { registerCommand } from '../shared/command-utils';
 
-export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
+export function setupTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore): void {
+    new TasksView(context, config, store);
+}
+
+class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
     private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | undefined | null | void>();
     public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
     public refresh(): void { this._onDidChangeTreeData.fire(); }
