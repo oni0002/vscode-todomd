@@ -34,10 +34,6 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
         this.registerCommands();
     }
 
-    public dispose() {
-        this.treeView.dispose();
-    }
-
     private updateBadge() {
         const count = countIncomplete(this.store.tasks);
         this.treeView.badge = count > 0

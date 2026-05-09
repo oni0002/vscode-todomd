@@ -32,10 +32,6 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
         );
     }
 
-    public dispose() {
-        this.treeView.dispose();
-    }
-
     public async expandAll() {
         const roots = await this.getChildren();
         if (!roots) {return;}

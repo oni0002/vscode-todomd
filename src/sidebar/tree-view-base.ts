@@ -10,7 +10,7 @@ import { isTodoFilePath, resolveTodoPath } from '../shared/file-matcher';
  * store changes, and checkbox-change wiring. Subclasses implement
  * `getTreeItem` / `getChildren` and own the actual `TreeView` instance.
  */
-export abstract class AbstractTreeView<T extends vscode.TreeItem> implements vscode.TreeDataProvider<T>, vscode.Disposable {
+export abstract class AbstractTreeView<T extends vscode.TreeItem> implements vscode.TreeDataProvider<T> {
     protected readonly _onDidChangeTreeData = new vscode.EventEmitter<T | undefined | null | void>();
     public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
@@ -56,7 +56,6 @@ export abstract class AbstractTreeView<T extends vscode.TreeItem> implements vsc
         this._onDidChangeTreeData.fire();
     }
 
-    public abstract dispose(): void;
     public abstract getTreeItem(element: T): vscode.TreeItem;
     public abstract getChildren(element?: T): vscode.ProviderResult<T[]>;
 }
