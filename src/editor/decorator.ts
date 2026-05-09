@@ -62,8 +62,7 @@ function detectPriorityDecorations(document: vscode.TextDocument): PriorityDecor
 
         const fn = priorityMatch[1];
         const char = fn[1];
-        const offset = priorityMatch[0].indexOf(fn);
-        const pStart = contentStart + (priorityMatch.index || 0) + offset;
+        const pStart = contentStart + priorityMatch[0].indexOf(fn);
         const range = new vscode.Range(i, pStart, i, pStart + fn.length);
 
         if (char === 'A') {result.priorityA.push({ range });}
