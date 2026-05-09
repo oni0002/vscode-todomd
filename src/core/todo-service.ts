@@ -122,17 +122,15 @@ export async function toggleTask(
 }
 
 export async function closeTask(editor: vscode.TextEditor, targetLine: number, recordCompletionDate = true): Promise<void> {
-    const lineText = editor.document.lineAt(targetLine).text;
-    if (!TASK_LINE_PATTERN.test(lineText) || COMPLETED_TASK_PATTERN.test(lineText)) { return; }
     const line = editor.document.lineAt(targetLine);
-    await applyEdits(editor, [{ range: line.range, newText: getToggledText(lineText, true, recordCompletionDate) }]);
+    if (!TASK_LINE_PATTERN.test(line.text) || COMPLETED_TASK_PATTERN.test(line.text)) { return; }
+    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, true, recordCompletionDate) }]);
 }
 
 export async function openTask(editor: vscode.TextEditor, targetLine: number): Promise<void> {
-    const lineText = editor.document.lineAt(targetLine).text;
-    if (!TASK_LINE_PATTERN.test(lineText) || !COMPLETED_TASK_PATTERN.test(lineText)) { return; }
     const line = editor.document.lineAt(targetLine);
-    await applyEdits(editor, [{ range: line.range, newText: getToggledText(lineText, false) }]);
+    if (!TASK_LINE_PATTERN.test(line.text) || !COMPLETED_TASK_PATTERN.test(line.text)) { return; }
+    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, false) }]);
 }
 
 function toggleSingleLine(editor: vscode.TextEditor, lineIndex: number, recordCompletionDate = true): Promise<void> {
