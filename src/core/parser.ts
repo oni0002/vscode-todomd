@@ -1,7 +1,7 @@
 import { TaskItem } from './task-item';
 import type { ConfigStore } from './config';
 import {
-    TASK_LINE_PATTERN, LIST_LINE_PATTERN, COMPLETED_TASK_PATTERN,
+    TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN,
     PROJECT_PATTERN, CONTEXT_PATTERN, PRIORITY_PATTERN, META_PATTERN, TAG_PATTERN,
     DUE_KEY, COMPLETED_KEY, isStandardMetaKey,
 } from '../shared/constants';
@@ -131,65 +131,35 @@ export class TodoParser {
                 }
             }
 
-            const isTask = TASK_LINE_PATTERN.test(line);
-            const isList = LIST_LINE_PATTERN.test(line);
+            if (!TASK_LINE_PATTERN.test(line)) {return;}
 
-            if (isTask) {
-                const isCompleted = COMPLETED_TASK_PATTERN.test(line);
-                const label = line.replace(/^\s*-\s*\[[ xX]\]\s*/, '');
-                const parsed = this._lineParser.parseLine(label);
-                const newTask = new TaskItem({
-                    label: parsed.cleanText || label,
-                    isCompleted,
-                    lineIndex: index,
-                    priority: parsed.priority,
-                    projects: parsed.projects,
-                    contexts: parsed.contexts,
-                    tags: parsed.tags,
-                    due: parsed.due,
-                    completedAt: parsed.completedAt,
-                    metadata: parsed.metadata
-                });
+            const isCompleted = COMPLETED_TASK_PATTERN.test(line);
+            const label = line.replace(/^\s*-\s*\[[ xX]\]\s*/, '');
+            const parsed = this._lineParser.parseLine(label);
+            const newTask = new TaskItem({
+                label: parsed.cleanText || label,
+                isCompleted,
+                lineIndex: index,
+                priority: parsed.priority,
+                projects: parsed.projects,
+                contexts: parsed.contexts,
+                tags: parsed.tags,
+                due: parsed.due,
+                completedAt: parsed.completedAt,
+                metadata: parsed.metadata
+            });
 
-                while (stack.length > 0 && stack[stack.length - 1].level >= level) {stack.pop();}
+            while (stack.length > 0 && stack[stack.length - 1].level >= level) {stack.pop();}
 
-                if (stack.length === 0) {rootTasks.push(newTask);}
-                else {stack[stack.length - 1].task.children.push(newTask);}
+            if (stack.length === 0) {rootTasks.push(newTask);}
+            else {stack[stack.length - 1].task.children.push(newTask);}
 
-                stack.push({ level, task: newTask });
-            } else if (isList) {
-                while (stack.length > 0 && stack[stack.length - 1].level >= level) {stack.pop();}
-
-                if (stack.length > 0) {
-                    const parentTask = stack[stack.length - 1].task;
-                    const content = line.replace(/^\s*-\s+/, '');
-                    const extracted = this._lineParser.parseLine(content);
-                    this.mergeMetadata(parentTask, extracted);
-                }
-            }
+            stack.push({ level, task: newTask });
         });
         return rootTasks;
     }
 
-    private mergeMetadata(parent: TaskItem, childMeta: ParsedMetadata): void {
-        parent.projects.push(...childMeta.projects);
-        parent.contexts.push(...childMeta.contexts);
-
-        const tagSet = new Set(parent.tags);
-        childMeta.tags.forEach(t => tagSet.add(t));
-        parent.tags = Array.from(tagSet);
-
-        if (childMeta.due) {
-            if (!parent.due || childMeta.due < parent.due) {parent.due = childMeta.due;}
-        }
-        if (childMeta.completedAt) {
-            if (!parent.completedAt || childMeta.completedAt > parent.completedAt) {parent.completedAt = childMeta.completedAt;}
-        }
-
-        Object.assign(parent.metadata, childMeta.metadata);
-    }
-
-    public static findTaskItem(tasks: TaskItem[], targetLine: number): { task: TaskItem, parent: TaskItem | null } | undefined {
+public static findTaskItem(tasks: TaskItem[], targetLine: number): { task: TaskItem, parent: TaskItem | null } | undefined {
         for (const task of tasks) {
             if (task.lineIndex === targetLine) {return { task, parent: null };}
             if (task.children.length > 0) {
