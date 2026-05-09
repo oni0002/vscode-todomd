@@ -1,3 +1,7 @@
+function startOfDay(d: Date): Date {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
 function parseDateLocal(dateStr: string): Date | null {
     const parts = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!parts) {return null;}
@@ -8,17 +12,14 @@ function parseDateLocal(dateStr: string): Date | null {
 export function isOverdue(dateStr: string): boolean {
     const target = parseDateLocal(dateStr);
     if (!target) {return false;}
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return target < today;
+    return target < startOfDay(new Date());
 }
 
 export function getRelativeDate(dateStr: string): string {
     const target = parseDateLocal(dateStr);
     if (!target) {return dateStr;}
 
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const today = startOfDay(new Date());
 
     const diffTime = target.getTime() - today.getTime();
     const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
