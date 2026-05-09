@@ -41,7 +41,7 @@
       },
       {
         "command": "todomd.toggle",
-        "title": "Todo.md: Toggle Task",
+        "title": "Toggle Task",
         "category": "Todo.md"
       },
       {
@@ -81,27 +81,27 @@
       },
       {
         "command": "todomd.setPriority",
-        "title": "Todo.md: Set Priority",
+        "title": "Set Priority",
         "category": "Todo.md"
       },
       {
         "command": "todomd.setDue",
-        "title": "Todo.md: Set Due Date",
+        "title": "Set Due Date",
         "category": "Todo.md"
       },
       {
         "command": "todomd.setContext",
-        "title": "Todo.md: Set Context",
+        "title": "Set Context",
         "category": "Todo.md"
       },
       {
         "command": "todomd.setProject",
-        "title": "Todo.md: Set Project",
+        "title": "Set Project",
         "category": "Todo.md"
       },
       {
         "command": "todomd.setTag",
-        "title": "Todo.md: Set Tag",
+        "title": "Set Tag",
         "category": "Todo.md"
       },
       {
