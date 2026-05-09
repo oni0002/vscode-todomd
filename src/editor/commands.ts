@@ -9,6 +9,7 @@ import { registerCommand } from '../shared/command-utils';
 
 export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: Config) {
     context.subscriptions.push(
+        registerCommand('todomd.addTask', 'Failed to add task', () => addTask(config)),
         registerCommand('todomd.createTodoFile', 'Failed to create todo file', () => createTodoFile(config)),
         registerCommand('todomd.toggle', 'Failed to toggle task', () => runToggle(config)),
         registerCommand('todomd.setPriority', 'Failed to set priority', () => pickAndSetPriority(config)),
@@ -72,6 +73,28 @@ async function pickAndSetDueDate(config: Config) {
     if (input === undefined) { return; }
 
     await setDueDate(editor, input || '');
+}
+
+async function addTask(config: Config) {
+    const folders = vscode.workspace.workspaceFolders;
+    if (!folders) {
+        vscode.window.showWarningMessage('Open a workspace folder first.');
+        return;
+    }
+    const title = await vscode.window.showInputBox({ prompt: 'New task', placeHolder: 'Task title' });
+    if (!title) { return; }
+
+    const uri = vscode.Uri.joinPath(folders[0].uri, config.todoFile);
+    let existing = '';
+    try {
+        const bytes = await vscode.workspace.fs.readFile(uri);
+        existing = new TextDecoder().decode(bytes);
+    } catch {
+        existing = '# TODO\n\n';
+    }
+    const separator = existing.endsWith('\n') ? '' : '\n';
+    const newContent = `${existing}${separator}- [ ] ${title}\n`;
+    await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(newContent));
 }
 
 async function createTodoFile(config: Config) {

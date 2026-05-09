@@ -35,6 +35,12 @@
     ],
     "commands": [
       {
+        "command": "todomd.addTask",
+        "title": "Add Task",
+        "category": "Todo.md",
+        "icon": "$(add)"
+      },
+      {
         "command": "todomd.createTodoFile",
         "title": "Create todo.md",
         "category": "Todo.md"
@@ -211,6 +217,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "todomd.addTask",
+          "group": "navigation",
+          "when": "view == todomd.treeView"
+        },
         {
           "submenu": "todomd.menu.filter",
           "group": "navigation",
