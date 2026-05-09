@@ -1,8 +1,6 @@
 import { CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL } from '../shared/constants';
 
-/**
- * Discriminator for the three metadata flavors the extension recognizes.
- */
+/** Discriminator for the three metadata flavors the extension recognizes. */
 export type MetadataKind = 'tag' | 'project' | 'context';
 
 /** Static descriptor for one MetadataKind. Centralizes per-kind configuration so views and commands read from one place. */

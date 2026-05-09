@@ -1,4 +1,4 @@
-import { COMPLETED_KEY, COMPLETED_VALUE_PATTERN } from './constants';
+import { COMPLETED_KEY, COMPLETED_DATE_PATTERN } from './constants';
 import { formatDate } from './date-utils';
 
 export function getToggledText(lineText: string, complete: boolean, recordDate = true): string {
@@ -16,7 +16,7 @@ export function getToggledText(lineText: string, complete: boolean, recordDate =
         return n;
     }
     let n = `${prefix} ${suffix}`;
-    return n.replace(COMPLETED_VALUE_PATTERN, '');
+    return n.replace(COMPLETED_DATE_PATTERN, '');
 }
 
 export function updatePriority(text: string, value: string | undefined): string {

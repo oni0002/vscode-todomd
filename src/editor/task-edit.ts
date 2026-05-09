@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN, DUE_VALUE_PATTERN, REMOVE_DUE_PATTERN, DUE_KEY } from '../shared/constants';
+import { TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN, DUE_DATE_PATTERN, DUE_KEY } from '../shared/constants';
 import { formatDate } from '../shared/date-utils';
 import { escapeRegExp, getToggledText, updatePriority } from '../shared/text-utils';
 
@@ -112,11 +112,8 @@ export async function setPriority(editor: vscode.TextEditor, priority: string): 
 
 export async function setDueDate(editor: vscode.TextEditor, date: string): Promise<void> {
     await modifyTask(editor, (text) => {
-        if (DUE_VALUE_PATTERN.test(text)) {
-            if (!date) { return text.replace(REMOVE_DUE_PATTERN, '').replace(/\s+$/, ''); }
-            return text.replace(DUE_VALUE_PATTERN, `${DUE_KEY}:${date}`);
-        }
-        return date ? `${text} ${DUE_KEY}:${date}` : text;
+        const cleaned = text.replace(DUE_DATE_PATTERN, '').trimEnd();
+        return date ? `${cleaned} ${DUE_KEY}:${date}` : cleaned;
     });
 }
 

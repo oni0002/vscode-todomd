@@ -26,9 +26,7 @@ export const PRIORITY_PATTERN = /^\s*(\([A-Z]\))\s+/;
 export const META_PATTERN = /[a-zA-Z][a-zA-Z0-9_-]*:[^\s]+/g;
 // Tags: #tag
 export const TAG_PATTERN = /(^|\s)#([a-zA-Z0-9_-]+)/g;
-// due:YYYY-MM-DD value
-export const DUE_VALUE_PATTERN = /due:\d{4}-\d{2}-\d{2}/;
-// due:YYYY-MM-DD removal (with optional leading whitespace)
-export const REMOVE_DUE_PATTERN = /\s*due:\d{4}-\d{2}-\d{2}/;
+// due:YYYY-MM-DD (with optional leading whitespace, global)
+export const DUE_DATE_PATTERN = /\s*due:\d{4}-\d{2}-\d{2}/g;
 // completed:YYYY-MM-DD value (with optional leading whitespace, global)
-export const COMPLETED_VALUE_PATTERN = /\s*completed:\d{4}-\d{2}-\d{2}/g;
+export const COMPLETED_DATE_PATTERN = /\s*completed:\d{4}-\d{2}-\d{2}/g;
