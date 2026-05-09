@@ -96,38 +96,34 @@ export class TodoStoreImpl implements TodoStore {
     public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
         const field = TodoStoreImpl.KIND_FIELD[kind];
         const results: TaskItem[] = [];
-        const traverse = (tasks: TaskItem[]) => {
-            for (const t of tasks) {
-                if (t[field].includes(name)) { results.push(t); }
-                traverse(t.children);
-            }
-        };
-        traverse(this._tasks);
+        this.traverseAll(this._tasks, t => {
+            if (t[field].includes(name)) { results.push(t); }
+        });
         return results;
     }
 
-    /**
-     * Aggregates all unique metadata (contexts, projects, tags) from tasks.
-     */
     public getUniqueMetadata(): { contexts: string[], projects: string[], tags: string[] } {
         const contexts = new Set<string>();
         const projects = new Set<string>();
         const tags = new Set<string>();
 
-        const traverse = (tasks: TaskItem[]) => {
-            tasks.forEach(t => {
-                t.contexts.forEach(c => contexts.add(c));
-                t.projects.forEach(p => projects.add(p));
-                t.tags.forEach(g => tags.add(g));
-                traverse(t.children);
-            });
-        };
-        traverse(this._tasks);
+        this.traverseAll(this._tasks, t => {
+            t.contexts.forEach(c => contexts.add(c));
+            t.projects.forEach(p => projects.add(p));
+            t.tags.forEach(tag => tags.add(tag));
+        });
 
         return {
             contexts: Array.from(contexts).sort(),
             projects: Array.from(projects).sort(),
             tags: Array.from(tags).sort()
         };
+    }
+
+    private traverseAll(tasks: TaskItem[], callback: (task: TaskItem) => void): void {
+        for (const task of tasks) {
+            callback(task);
+            this.traverseAll(task.children, callback);
+        }
     }
 }
