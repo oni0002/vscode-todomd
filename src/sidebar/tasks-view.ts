@@ -7,9 +7,13 @@ import { TaskTreeItem } from './task-tree-item';
 import { Filter, matchesFilter, describeFilter } from './filters';
 import { SortType, Sorter, createSorter } from './sorters';
 import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
-import { AbstractTreeView } from './tree-view-base';
+import { wireTreeView } from './tree-view-helpers';
 
-export class TasksView extends AbstractTreeView<TaskTreeItem> {
+export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
+    private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | undefined | null | void>();
+    public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+    public refresh(): void { this._onDidChangeTreeData.fire(); }
+
     private treeView: vscode.TreeView<TaskTreeItem>;
 
     private _sortType: SortType = 'None';
@@ -19,17 +23,16 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
     private filter: Filter | undefined;
 
     constructor(
-        context: vscode.ExtensionContext,
-        config: Config,
-        store: TodoStore,
+        private context: vscode.ExtensionContext,
+        private config: Config,
+        private store: TodoStore,
     ) {
-        super(context, config, store);
         this.treeView = vscode.window.createTreeView('todomd.treeView', {
             treeDataProvider: this,
             manageCheckboxStateManually: true
         });
-        this.wireRefreshAndCheckbox(this.treeView);
-        this.context.subscriptions.push(this.store.onDidChangeTasks(() => this.updateBadge()));
+        wireTreeView(context, this.treeView, store, config, () => this.refresh());
+        context.subscriptions.push(store.onDidChangeTasks(() => this.updateBadge()));
         this.updateBadge();
         this.registerCommands();
     }
@@ -50,7 +53,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
             vscode.commands.registerCommand('todomd.view.sort.none', () => this.updateSort('None')),
             vscode.commands.registerCommand('todomd.view.sort.priority', () => this.updateSort('Priority')),
             vscode.commands.registerCommand('todomd.view.sort.dueDate', () => this.updateSort('DueDate')),
-            vscode.commands.registerCommand('todomd.view.filter.tag',     () => this.promptFilter('tag')),
+            vscode.commands.registerCommand('todomd.view.filter.tag', () => this.promptFilter('tag')),
             vscode.commands.registerCommand('todomd.view.filter.project', () => this.promptFilter('project')),
             vscode.commands.registerCommand('todomd.view.filter.context', () => this.promptFilter('context')),
             vscode.commands.registerCommand('todomd.view.filter.clear', () => {
@@ -119,9 +122,9 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
 
     public updateViewDescription() {
         const parts: string[] = [];
-        if (this.isFlat) {parts.push('Flat');}
-        if (this.hideCompleted) {parts.push('Active only');}
-        if (this._sortType !== 'None') {parts.push(`Sort: ${this._sortType}`);}
+        if (this.isFlat) { parts.push('Flat'); }
+        if (this.hideCompleted) { parts.push('Active only'); }
+        if (this._sortType !== 'None') { parts.push(`Sort: ${this._sortType}`); }
 
         const filter = this.getFilter();
         if (filter) {
@@ -134,17 +137,17 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
 
     getChildren(element?: TaskTreeItem): Thenable<TaskTreeItem[]> {
         const todoPath = resolveTodoPath(this.config.todoFile);
-        if (!todoPath) {return Promise.resolve([]);}
+        if (!todoPath) { return Promise.resolve([]); }
 
         let tasks: TaskItem[];
         if (this.isFlat) {
-            if (element) {return Promise.resolve([]);}
+            if (element) { return Promise.resolve([]); }
             tasks = flattenTasks(this.store.tasks);
         } else {
             tasks = element ? [...element.task.children] : [...this.store.tasks];
         }
 
-        if (this.hideCompleted) {tasks = tasks.filter(t => !t.isCompleted);}
+        if (this.hideCompleted) { tasks = tasks.filter(t => !t.isCompleted); }
         if (this.filter) {
             tasks = this.isFlat
                 ? tasks.filter(t => matchesFilter(t, this.filter!))
@@ -154,7 +157,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
 
         const items = tasks.map(task => {
             const item = new TaskTreeItem(task, todoPath, this.config);
-            if (this.isFlat) {item.collapsibleState = vscode.TreeItemCollapsibleState.None;}
+            if (this.isFlat) { item.collapsibleState = vscode.TreeItemCollapsibleState.None; }
             return item;
         });
         return Promise.resolve(items);
@@ -165,8 +168,8 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
      * otherwise filter results would lose their hierarchical context.
      */
     private shouldShow(task: TaskItem): boolean {
-        if (matchesFilter(task, this.filter!)) {return true;}
-        if (task.children.length > 0) {return task.children.some(c => this.shouldShow(c));}
+        if (matchesFilter(task, this.filter!)) { return true; }
+        if (task.children.length > 0) { return task.children.some(c => this.shouldShow(c)); }
         return false;
     }
 }
@@ -184,7 +187,7 @@ function flattenTasks(tasks: TaskItem[]): TaskItem[] {
     const result: TaskItem[] = [];
     for (const task of tasks) {
         result.push(task);
-        if (task.children.length > 0) {result.push(...flattenTasks(task.children));}
+        if (task.children.length > 0) { result.push(...flattenTasks(task.children)); }
     }
     return result;
 }

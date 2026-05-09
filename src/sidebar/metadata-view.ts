@@ -6,27 +6,30 @@ import { Config } from '../core/config';
 import { MetadataTypeDef } from '../core/metadata-types';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
-import { AbstractTreeView } from './tree-view-base';
+import { wireTreeView } from './tree-view-helpers';
 
 type MetadataElement = MetadataTreeItem | TaskTreeItem;
 
-export class MetadataView extends AbstractTreeView<MetadataElement> {
+export class MetadataView implements vscode.TreeDataProvider<MetadataElement> {
+    private readonly _onDidChangeTreeData = new vscode.EventEmitter<MetadataElement | undefined | null | void>();
+    public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+    public refresh(): void { this._onDidChangeTreeData.fire(); }
+
     private treeView: vscode.TreeView<MetadataElement>;
 
     constructor(
         context: vscode.ExtensionContext,
-        store: TodoStore,
-        config: Config,
-        protected readonly typeDef: MetadataTypeDef,
+        private store: TodoStore,
+        private config: Config,
+        private readonly typeDef: MetadataTypeDef,
     ) {
-        super(context, config, store);
         this.treeView = vscode.window.createTreeView(typeDef.viewId, {
             treeDataProvider: this,
             manageCheckboxStateManually: true,
             showCollapseAll: true
         });
-        this.wireRefreshAndCheckbox(this.treeView);
-        this.context.subscriptions.push(
+        wireTreeView(context, this.treeView, store, config, () => this.refresh());
+        context.subscriptions.push(
             vscode.commands.registerCommand(typeDef.expandAllCommand, () => this.expandAll()),
             vscode.commands.registerCommand(typeDef.renameCommand, (item: MetadataTreeItem) => this.rename(item))
         );
@@ -34,7 +37,7 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
 
     public async expandAll() {
         const roots = await this.getChildren();
-        if (!roots) {return;}
+        if (!roots) { return; }
         for (const root of roots) {
             if (root instanceof MetadataTreeItem) {
                 try {
@@ -47,17 +50,17 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
     }
 
     public async rename(item: MetadataTreeItem) {
-        if (!(item instanceof MetadataTreeItem)) {return;}
+        if (!(item instanceof MetadataTreeItem)) { return; }
 
         const newName = await vscode.window.showInputBox({
             prompt: `Enter new name (without prefix)`,
             value: item.name
         });
-        if (!newName || newName === item.name) {return;}
+        if (!newName || newName === item.name) { return; }
 
         try {
             const success = await renameMetadata(this.config, item.name, newName, [this.typeDef.symbol]);
-            if (!success) {vscode.window.showErrorMessage(`Failed to rename.`);}
+            if (!success) { vscode.window.showErrorMessage(`Failed to rename.`); }
         } catch (e) {
             vscode.window.showErrorMessage(`Failed to open todo file for renaming.`);
         }
