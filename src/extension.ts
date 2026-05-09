@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { Config } from './core/config';
-import { TodoStoreImpl } from './core/todo-store';
+import { WorkspaceTodoStore } from './core/todo-store';
 import { setupDecorator } from './editor/decorator';
 import { setupCompletion } from './editor/completion';
 import { setupEditorCommands } from './editor/commands';
@@ -12,7 +12,7 @@ import { METADATA_TYPES } from './core/metadata-types';
 
 export function activate(context: vscode.ExtensionContext) {
     const configStore = new Config();
-    const todoStore = new TodoStoreImpl(configStore);
+    const todoStore = new WorkspaceTodoStore(configStore);
 
     registerEditorEvents(context);
     setupEditorCommands(context, todoStore, configStore);

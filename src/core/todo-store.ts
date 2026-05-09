@@ -30,7 +30,7 @@ export interface TodoStore {
  * Store class responsible for managing the state of todo tasks.
  * Handles task parsing and data retrieval.
  */
-export class TodoStoreImpl implements TodoStore {
+export class WorkspaceTodoStore implements TodoStore {
     private _tasks: TaskItem[] = [];
     private _config: ConfigStore;
 
@@ -90,11 +90,11 @@ export class TodoStoreImpl implements TodoStore {
     };
 
     public getMetadataNames(kind: MetadataKind): string[] {
-        return this.getUniqueMetadata()[TodoStoreImpl.KIND_FIELD[kind]];
+        return this.getUniqueMetadata()[WorkspaceTodoStore.KIND_FIELD[kind]];
     }
 
     public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
-        const field = TodoStoreImpl.KIND_FIELD[kind];
+        const field = WorkspaceTodoStore.KIND_FIELD[kind];
         const results: TaskItem[] = [];
         this.traverseAll(this._tasks, t => {
             if (t[field].includes(name)) { results.push(t); }
