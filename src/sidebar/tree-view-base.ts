@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
 import { ConfigStore } from '../core/config';
 import { TodoStore } from '../core/todo-store';
-import { handleCheckboxChange } from './checkbox';
+import { closeTask, openTask } from '../core/todo-service';
+import { TaskTreeItem } from './task-tree-item';
+import { isTodoFilePath, resolveTodoPath } from '../shared/file-matcher';
 
 /**
  * Shared scaffolding for tree views: refresh event, tree-data refresh on
@@ -22,10 +24,32 @@ export abstract class AbstractTreeView<T extends vscode.TreeItem> implements vsc
         this.context.subscriptions.push(treeView);
         this.context.subscriptions.push(this.store.onDidChangeTasks(() => this.refresh()));
         this.context.subscriptions.push(
-            treeView.onDidChangeCheckboxState(event =>
-                handleCheckboxChange(event, this.config)
-            )
+            treeView.onDidChangeCheckboxState(event => this.handleCheckboxChange(event))
         );
+    }
+
+    private async handleCheckboxChange(event: vscode.TreeCheckboxChangeEvent<any>): Promise<void> {
+        let targetEditor = vscode.window.activeTextEditor;
+
+        const todoPath = resolveTodoPath(this.config.todoFile);
+        if (!todoPath) { return; }
+
+        if (!targetEditor || !isTodoFilePath(targetEditor.document.uri.fsPath, this.config.todoFile)) {
+            const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(todoPath));
+            targetEditor = await vscode.window.showTextDocument(doc, { preserveFocus: true, preview: false });
+        }
+
+        if (targetEditor) {
+            for (const [item, state] of event.items) {
+                if (item instanceof TaskTreeItem) {
+                    if (state === vscode.TreeItemCheckboxState.Checked) {
+                        await closeTask(targetEditor, item.task.lineIndex, this.config.recordCompletionDate);
+                    } else {
+                        await openTask(targetEditor, item.task.lineIndex);
+                    }
+                }
+            }
+        }
     }
 
     public refresh(): void {
