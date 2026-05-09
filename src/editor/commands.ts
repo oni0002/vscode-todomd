@@ -9,6 +9,7 @@ import { registerCommand } from '../shared/command-utils';
 
 export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: Config) {
     context.subscriptions.push(
+        registerCommand('todomd.createTodoFile', 'Failed to create todo file', () => createTodoFile(config)),
         registerCommand('todomd.toggle', 'Failed to toggle task', () => runToggle(config)),
         registerCommand('todomd.setPriority', 'Failed to set priority', () => pickAndSetPriority(config)),
         registerCommand('todomd.setDue', 'Failed to set due date', () => pickAndSetDueDate(config)),
@@ -71,6 +72,19 @@ async function pickAndSetDueDate(config: Config) {
     if (input === undefined) { return; }
 
     await setDueDate(editor, input || '');
+}
+
+async function createTodoFile(config: Config) {
+    const folders = vscode.workspace.workspaceFolders;
+    if (!folders) { return; }
+    const uri = vscode.Uri.joinPath(folders[0].uri, config.todoFile);
+    try {
+        await vscode.workspace.fs.stat(uri);
+    } catch {
+        const starter = '# TODO\n\n- [ ] My first task\n';
+        await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(starter));
+    }
+    await vscode.window.showTextDocument(uri);
 }
 
 async function pickAndAddMetadata(store: TodoStore, kind: MetadataKind, config: Config) {

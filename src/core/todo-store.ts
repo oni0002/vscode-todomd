@@ -43,6 +43,7 @@ export class TodoStore implements vscode.Disposable {
     public async refresh(): Promise<void> {
         if (!vscode.workspace.workspaceFolders) {
             this._tasks = [];
+            vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', false);
             this._onDidChangeTasks.fire();
             return;
         }
@@ -63,9 +64,11 @@ export class TodoStore implements vscode.Disposable {
             }
 
             this._tasks = parse(fileContent, this.resolveTabSize(openDoc, todoUri), this._config);
+            vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', true);
             this._onDidChangeTasks.fire();
         } catch {
             this._tasks = [];
+            vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', false);
             this._onDidChangeTasks.fire();
         }
     }

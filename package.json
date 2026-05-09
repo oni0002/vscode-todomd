@@ -35,6 +35,11 @@
     ],
     "commands": [
       {
+        "command": "todomd.createTodoFile",
+        "title": "Create todo.md",
+        "category": "Todo.md"
+      },
+      {
         "command": "todomd.toggle",
         "title": "Todo.md: Toggle Task",
         "category": "Todo.md"
@@ -477,6 +482,18 @@
           "light": "#6b8e23",
           "highContrast": "#c6fc86"
         }
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "todomd.treeView",
+        "contents": "No workspace folder is open.\n[Open Folder](command:vscode.openFolder)",
+        "when": "workspaceFolderCount == 0"
+      },
+      {
+        "view": "todomd.treeView",
+        "contents": "No todo.md found in this workspace.\n[Create todo.md](command:todomd.createTodoFile)",
+        "when": "workspaceFolderCount != 0 && !todomd.todoFileExists"
       }
     ],
     "keybindings": [
