@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { TodoStore } from '../core/todo-store';
 import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
-import { CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL, DUE_KEY } from '../shared/constants';
+import { CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL, DUE_KEY, TASK_LINE_PATTERN } from '../shared/constants';
 import { isTodoFilePath } from '../shared/file-matcher';
 
 export function setupCompletion(context: vscode.ExtensionContext, store: TodoStore, config: Config) {
@@ -33,6 +33,7 @@ export class CompletionProvider implements vscode.CompletionItemProvider {
 
         const line = document.lineAt(position);
         const lineText = line.text;
+        if (!TASK_LINE_PATTERN.test(lineText)) { return []; }
 
         const charBefore = lineText.charAt(position.character - 1);
         const metadata = this.store.getUniqueMetadata();
