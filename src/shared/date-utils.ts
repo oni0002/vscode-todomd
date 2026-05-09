@@ -110,31 +110,7 @@ export function getNextFriday(now: Date): Date {
  * @returns The date of the end of the month.
  */
 export function getEndOfMonth(now: Date): Date {
-    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    // Adjust if weekend (Friday if Sat/Sun)
-    const day = endOfMonth.getDay();
-    if (day === 0) { // Sunday
-        endOfMonth.setDate(endOfMonth.getDate() - 2);
-    } else if (day === 6) { // Saturday
-        endOfMonth.setDate(endOfMonth.getDate() - 1);
-    }
-    return endOfMonth;
-}
-
-/**
- * Returns the date of the second Saturday of the next month based on the given date.
- * 
- * @param now The date to calculate the second Saturday of the next month for.
- * @returns The date of the second Saturday of the next month.
- */
-export function getSecondSaturdayOfNextMonth(now: Date): Date {
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const nextMonthFirstDay = new Date(year, month, 1);
-    const firstDayOfWeek = nextMonthFirstDay.getDay();
-    const daysUntilFirstSat = (6 - firstDayOfWeek + 7) % 7;
-    const firstSatDate = 1 + daysUntilFirstSat;
-    return new Date(year, month, firstSatDate + 7);
+    return new Date(now.getFullYear(), now.getMonth() + 1, 0);
 }
 
 export interface DatePreset {
@@ -155,7 +131,6 @@ export function getDuePresets(now: Date = new Date()): DatePreset[] {
         { label: 'Next Week', detail: '+7 days', date: getNextWeek(now) },
         { label: 'Next Weekend', detail: 'Next Friday', date: getNextFriday(now) },
         { label: 'End of Month', detail: 'Last day of month', date: getEndOfMonth(now) },
-        { label: '2nd Sat of Next Month', detail: 'Community day', date: getSecondSaturdayOfNextMonth(now) },
     ];
 }
 
