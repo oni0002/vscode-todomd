@@ -36,38 +36,24 @@ export function formatDate(d: Date): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function getNextDay(d: Date, dayIndex: number): Date {
+function addDays(d: Date, days: number): Date {
     const ret = new Date(d);
-    const diff = (dayIndex - ret.getDay() + 7) % 7 || 7;
-    ret.setDate(ret.getDate() + diff);
+    ret.setDate(ret.getDate() + days);
     return ret;
 }
 
-function getTomorrow(now: Date): Date {
-    const tomorrow = new Date(now);
-    tomorrow.setDate(now.getDate() + 1);
-    return tomorrow;
+/**
+ * Next occurrence of the given weekday (0 = Sunday, 5 = Friday).
+ * sameDay='today': returns today if it matches (e.g. "This Friday").
+ * sameDay='nextWeek': always skips today (e.g. "Next Friday").
+ */
+function nextWeekday(d: Date, weekday: number, sameDay: 'today' | 'nextWeek'): Date {
+    const diff = (weekday - d.getDay() + 7) % 7;
+    return addDays(d, diff === 0 && sameDay === 'nextWeek' ? 7 : diff);
 }
 
-function getNextWeek(now: Date): Date {
-    const nextWeek = new Date(now);
-    nextWeek.setDate(now.getDate() + 7);
-    return nextWeek;
-}
-
-function getThisFriday(now: Date): Date {
-    const thisFriday = new Date(now);
-    const daysUntilFriday = (5 - thisFriday.getDay() + 7) % 7;
-    thisFriday.setDate(thisFriday.getDate() + daysUntilFriday);
-    return thisFriday;
-}
-
-function getNextFriday(now: Date): Date {
-    return getNextDay(now, 5);
-}
-
-function getEndOfMonth(now: Date): Date {
-    return new Date(now.getFullYear(), now.getMonth() + 1, 0);
+function endOfMonth(d: Date): Date {
+    return new Date(d.getFullYear(), d.getMonth() + 1, 0);
 }
 
 export interface DatePreset {
@@ -82,12 +68,12 @@ export interface FormattedDatePreset extends DatePreset {
 
 function getDuePresets(now: Date = new Date()): DatePreset[] {
     return [
-        { label: 'Today', detail: 'Due today', date: new Date(now) },
-        { label: 'Tomorrow', detail: 'Due tomorrow', date: getTomorrow(now) },
-        { label: 'This Friday', detail: 'Weekend', date: getThisFriday(now) },
-        { label: 'Next Week', detail: '+7 days', date: getNextWeek(now) },
-        { label: 'Next Weekend', detail: 'Next Friday', date: getNextFriday(now) },
-        { label: 'End of Month', detail: 'Last day of month', date: getEndOfMonth(now) },
+        { label: 'Today',        detail: 'Due today',         date: new Date(now) },
+        { label: 'Tomorrow',     detail: 'Due tomorrow',      date: addDays(now, 1) },
+        { label: 'This Friday',  detail: 'Weekend',           date: nextWeekday(now, 5, 'today') },
+        { label: 'Next Week',    detail: '+7 days',           date: addDays(now, 7) },
+        { label: 'Next Weekend', detail: 'Next Friday',       date: nextWeekday(now, 5, 'nextWeek') },
+        { label: 'End of Month', detail: 'Last day of month', date: endOfMonth(now) },
     ];
 }
 
