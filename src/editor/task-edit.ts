@@ -4,31 +4,10 @@ import { formatDate } from '../shared/date-utils';
 import { escapeRegExp, getToggledText, updatePriority } from '../shared/text-utils';
 
 /**
- * Toggles the status of specific tasks.
+ * Toggles the status of all task lines within the current selection.
+ * If any task in the range is incomplete, all are completed; otherwise all are reopened.
  */
-export async function toggleTask(
-    editor: vscode.TextEditor,
-    targetLine?: number,
-    recordCompletionDate = true,
-): Promise<void> {
-    const selection = editor.selection;
-    const lineIndex = targetLine ?? (selection.isEmpty ? selection.active.line : undefined);
-
-    if (lineIndex === undefined) {
-        return toggleSelection(editor, recordCompletionDate);
-    }
-
-    const lineText = editor.document.lineAt(lineIndex).text;
-    if (COMPLETED_TASK_PATTERN.test(lineText)) {
-        return openTask(editor, lineIndex);
-    }
-    return closeTask(editor, lineIndex, recordCompletionDate);
-}
-
-/**
- * Toggles the status of all tasks within the current selection.
- */
-async function toggleSelection(editor: vscode.TextEditor, recordCompletionDate: boolean): Promise<void> {
+export async function toggleTask(editor: vscode.TextEditor, recordCompletionDate = true): Promise<void> {
     const { start, end } = editor.selection;
     const doc = editor.document;
     const linesToToggle: number[] = [];

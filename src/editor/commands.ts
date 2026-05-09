@@ -46,7 +46,7 @@ function activeTodoEditor(config: Config): vscode.TextEditor | undefined {
 async function runToggle(config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
-    await toggleTask(editor, undefined, config.recordCompletionDate);
+    await toggleTask(editor, config.recordCompletionDate);
 }
 
 async function pickAndSetPriority(config: Config) {
