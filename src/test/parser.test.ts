@@ -1,29 +1,22 @@
 import * as assert from 'assert';
-import { TodoParser } from '../core/parser';
+import { parse } from '../core/parser';
 import { Config } from '../core/config';
 
-suite('TaskParser Test Suite', () => {
-    // Mock Config
+suite('Parser Test Suite', () => {
     const mockConfig = {
         todoFile: 'TODO.md',
-        autoCloseParent: true,
-        autoCloseChildren: true,
         metadataKeys: []
     } as unknown as Config;
 
-    const parser = new TodoParser(mockConfig);
-
     test('Parse single task', () => {
-        const input = '- [ ] Task 1';
-        const tasks = parser.parse(input, 4);
+        const tasks = parse('- [ ] Task 1', 4, mockConfig);
         assert.strictEqual(tasks.length, 1);
         assert.strictEqual(tasks[0].label, 'Task 1');
         assert.strictEqual(tasks[0].isCompleted, false);
     });
 
     test('Parse completed task', () => {
-        const input = '- [x] Task 1';
-        const tasks = parser.parse(input, 4);
+        const tasks = parse('- [x] Task 1', 4, mockConfig);
         assert.strictEqual(tasks.length, 1);
         assert.strictEqual(tasks[0].isCompleted, true);
     });
@@ -34,7 +27,7 @@ suite('TaskParser Test Suite', () => {
             '    - [ ] Child 1',
             '    - [ ] Child 2'
         ].join('\n');
-        const tasks = parser.parse(input, 4);
+        const tasks = parse(input, 4, mockConfig);
         assert.strictEqual(tasks.length, 1);
         assert.strictEqual(tasks[0].children.length, 2);
         assert.strictEqual(tasks[0].children[0].label, 'Child 1');
@@ -42,12 +35,11 @@ suite('TaskParser Test Suite', () => {
 
     test('Parse metadata', () => {
         const input = '- [ ] Task +Project @Context #tag due:2024-01-01';
-        const tasks = parser.parse(input, 4);
+        const tasks = parse(input, 4, mockConfig);
         const t = tasks[0];
         assert.deepStrictEqual(t.projects, ['Project']);
         assert.deepStrictEqual(t.contexts, ['Context']);
         assert.deepStrictEqual(t.tags, ['tag']);
         assert.strictEqual(t.due, '2024-01-01');
     });
-
 });

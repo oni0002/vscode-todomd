@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { TaskItem } from './task-item';
 import { Config } from './config';
-import { TodoParser } from './parser';
+import { parse } from './parser';
 import { MetadataKind, METADATA_TYPES } from './metadata-types';
 import { isTodoFilePath } from '../shared/file-matcher';
 
@@ -63,8 +63,7 @@ export class TodoStore implements vscode.Disposable {
             }
 
             const tabSize = vscode.workspace.getConfiguration('editor').get<number>('tabSize', 4);
-            const parser = new TodoParser(this._config);
-            this._tasks = parser.parse(fileContent, tabSize);
+            this._tasks = parse(fileContent, tabSize, this._config);
             this._onDidChangeTasks.fire();
         } catch {
             this._tasks = [];
