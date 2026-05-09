@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 
 export class Config implements vscode.Disposable {
-    public todoFile: string = 'todo.md';
-    public dateDisplayFormat: string = 'relative';
-    public metadataKeys: string[] = [];
-    public recordCompletionDate: boolean = true;
+    public todoFile!: string;
+    public dateDisplayFormat!: string;
+    public metadataKeys!: string[];
+    public recordCompletionDate!: boolean;
 
     private _onDidChangeConfig = new vscode.EventEmitter<void>();
     public readonly onDidChangeConfig: vscode.Event<void> = this._onDidChangeConfig.event;
