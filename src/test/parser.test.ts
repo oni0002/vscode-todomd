@@ -42,4 +42,16 @@ suite('Parser Test Suite', () => {
         assert.deepStrictEqual(t.tags, ['tag']);
         assert.strictEqual(t.due, '2024-01-01');
     });
+
+    test('URL schemes are not parsed as metadata', () => {
+        const config = { todoFile: 'TODO.md', metadataKeys: ['https', 'http'] } as unknown as Config;
+        const input = '- [ ] Read https://example.com and http://foo.bar/baz due:2024-01-01';
+        const tasks = parse(input, 4, config);
+        const t = tasks[0];
+        assert.strictEqual(t.due, '2024-01-01');
+        assert.strictEqual(t.metadata['https'], undefined);
+        assert.strictEqual(t.metadata['http'], undefined);
+        assert.ok(t.label.includes('https://example.com'), `label should retain URL: ${t.label}`);
+        assert.ok(t.label.includes('http://foo.bar/baz'), `label should retain URL: ${t.label}`);
+    });
 });

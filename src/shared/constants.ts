@@ -22,8 +22,8 @@ export const PROJECT_PATTERN = /(?:^|\s)\+([a-zA-Z0-9_-]+)/g;
 export const CONTEXT_PATTERN = /(?:^|\s)@([a-zA-Z0-9_-]+)/g;
 // Priority: (A) - (Z) at the beginning of the text
 export const PRIORITY_PATTERN = /^\s*(\([A-Z]\))\s+/;
-// Metadata: key:value
-export const META_PATTERN = /[a-zA-Z][a-zA-Z0-9_-]*:[^\s]+/g;
+// Metadata: key:value (value must not start with '/' to avoid matching URL schemes like https://)
+export const META_PATTERN = /[a-zA-Z][a-zA-Z0-9_-]*:[^\s/][^\s]*/g;
 // Tags: #tag
 export const TAG_PATTERN = /(^|\s)#([a-zA-Z0-9_-]+)/g;
 // due:YYYY-MM-DD (with optional leading whitespace, global)
