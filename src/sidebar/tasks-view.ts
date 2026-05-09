@@ -16,10 +16,10 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
 
     private treeView: vscode.TreeView<TaskTreeItem>;
 
-    private _sortType: SortType = 'None';
+    private _sortType: SortType | undefined;
     private isFlat = false;
     private hideCompleted = false;
-    private sorter: Sorter = createSorter('None');
+    private sorter: Sorter = createSorter(undefined);
     private filter: Filter | undefined;
 
     constructor(
@@ -44,13 +44,13 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
             : undefined;
     }
 
-    public get sortType(): SortType { return this._sortType; }
+    public get sortType(): SortType | undefined { return this._sortType; }
 
     private registerCommands() {
         this.context.subscriptions.push(
             vscode.commands.registerCommand('todomd.view.toggleFlat', () => this.toggleFlat()),
             vscode.commands.registerCommand('todomd.view.toggleTree', () => this.toggleFlat()),
-            vscode.commands.registerCommand('todomd.view.sort.none', () => this.updateSort('None')),
+            vscode.commands.registerCommand('todomd.view.sort.none', () => this.updateSort(undefined)),
             vscode.commands.registerCommand('todomd.view.sort.priority', () => this.updateSort('Priority')),
             vscode.commands.registerCommand('todomd.view.sort.dueDate', () => this.updateSort('DueDate')),
             vscode.commands.registerCommand('todomd.view.filter.tag', () => this.promptFilter('tag')),
@@ -95,11 +95,11 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
     }
 
     /**
-     * Toggles or sets the sort type. Selecting the active type (other than
-     * 'None') clears it; this gives users a single-click "off" gesture.
+     * Toggles or sets the sort type. Selecting the currently active type
+     * clears it; this gives users a single-click "off" gesture.
      */
-    public updateSort(type: SortType) {
-        const newType = (this._sortType === type && type !== 'None') ? 'None' : type;
+    public updateSort(type: SortType | undefined) {
+        const newType = (this._sortType === type && type !== undefined) ? undefined : type;
         this._sortType = newType;
         this.sorter = createSorter(newType);
         this.refresh();
@@ -124,7 +124,7 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
         const parts: string[] = [];
         if (this.isFlat) { parts.push('Flat'); }
         if (this.hideCompleted) { parts.push('Active only'); }
-        if (this._sortType !== 'None') { parts.push(`Sort: ${this._sortType}`); }
+        if (this._sortType) { parts.push(`Sort: ${this._sortType}`); }
 
         const filter = this.getFilter();
         if (filter) {

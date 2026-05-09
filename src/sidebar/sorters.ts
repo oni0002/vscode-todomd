@@ -1,6 +1,6 @@
 import { TaskItem } from '../core/task-item';
 
-export type SortType = 'None' | 'Priority' | 'DueDate';
+export type SortType = 'Priority' | 'DueDate';
 
 export type Sorter = (a: TaskItem, b: TaskItem) => number;
 
@@ -18,7 +18,7 @@ const byDueDate: Sorter = (a, b) => {
     return dA !== dB ? dA.localeCompare(dB) : a.lineIndex - b.lineIndex;
 };
 
-export function createSorter(type: SortType): Sorter {
+export function createSorter(type: SortType | undefined): Sorter {
     switch (type) {
         case 'Priority': return byPriority;
         case 'DueDate': return byDueDate;
