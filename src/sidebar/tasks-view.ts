@@ -57,9 +57,9 @@ class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
         this.context.subscriptions.push(
             registerCommand('todomd.view.toggleFlat', 'Failed to toggle flat view', () => this.toggleFlat()),
             registerCommand('todomd.view.toggleTree', 'Failed to toggle tree view', () => this.toggleFlat()),
-            registerCommand('todomd.view.sort.none', 'Failed to clear sort', () => this.updateSort(undefined)),
-            registerCommand('todomd.view.sort.priority', 'Failed to sort by priority', () => this.updateSort('Priority')),
-            registerCommand('todomd.view.sort.dueDate', 'Failed to sort by due date', () => this.updateSort('DueDate')),
+            registerCommand('todomd.view.sort.none', 'Failed to clear sort', () => this.toggleSort(undefined)),
+            registerCommand('todomd.view.sort.priority', 'Failed to sort by priority', () => this.toggleSort('Priority')),
+            registerCommand('todomd.view.sort.dueDate', 'Failed to sort by due date', () => this.toggleSort('DueDate')),
             registerCommand('todomd.view.filter.tag', 'Failed to filter by tag', () => this.promptFilter('tag')),
             registerCommand('todomd.view.filter.project', 'Failed to filter by project', () => this.promptFilter('project')),
             registerCommand('todomd.view.filter.context', 'Failed to filter by context', () => this.promptFilter('context')),
@@ -101,11 +101,7 @@ class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
         this.refresh();
     }
 
-    /**
-     * Toggles or sets the sort type. Selecting the currently active type
-     * clears it; this gives users a single-click "off" gesture.
-     */
-    public updateSort(type: SortType | undefined) {
+    public toggleSort(type: SortType | undefined) {
         const newType = (this._sortType === type && type !== undefined) ? undefined : type;
         this._sortType = newType;
         this.sorter = createSorter(newType);
