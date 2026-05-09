@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { setPriority, setDueDate, addMetadata, getTaskDate, toggleTask as toggleTaskFn } from './task-edit';
+import { setPriority, setDueDate, addMetadata, getDueDate, toggleTask as toggleTaskFn } from './task-edit';
 import { TodoStore } from '../core/todo-store';
 import { ConfigStore } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
@@ -64,7 +64,7 @@ async function pickAndSetDueDate(config: ConfigStore) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
 
-    const { current, today } = getTaskDate(editor);
+    const { current, today } = getDueDate(editor);
     const presets = getFormattedDuePresets();
     const items: vscode.QuickPickItem[] = [
         ...presets.map(p => ({
