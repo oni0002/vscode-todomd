@@ -3,7 +3,7 @@ import type { ConfigStore } from './config';
 import {
     TASK_LINE_PATTERN, LIST_LINE_PATTERN, COMPLETED_TASK_PATTERN,
     PROJECT_PATTERN, CONTEXT_PATTERN, PRIORITY_PATTERN, META_PATTERN, TAG_PATTERN,
-    DUE_KEY, COMPLETED_KEY,
+    DUE_KEY, COMPLETED_KEY, isStandardMetaKey,
 } from '../shared/constants';
 
 interface ParsedMetadata {
@@ -70,7 +70,7 @@ class TaskParser {
         extractMatches(META_PATTERN, (m) => {
             const [key, value] = m[0].split(':');
             if (!key || !value) {return;}
-            const isStandard = ([DUE_KEY, COMPLETED_KEY] as string[]).includes(key);
+            const isStandard = isStandardMetaKey(key);
             if (!isStandard && !allowedKeys.includes(key)) {return;}
 
             if (key === DUE_KEY) {due = value;}

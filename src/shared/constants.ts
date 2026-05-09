@@ -6,6 +6,9 @@ export const TAG_SYMBOL = '#';
 // Metadata keys
 export const DUE_KEY = 'due';
 export const COMPLETED_KEY = 'completed';
+export function isStandardMetaKey(key: string): boolean {
+    return key === DUE_KEY || key === COMPLETED_KEY;
+}
 
 // Task lines: "- [ ] " or "- [x] "
 export const TASK_LINE_PATTERN = /^\s*-\s*\[([ xX])\]/;

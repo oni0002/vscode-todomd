@@ -3,7 +3,7 @@ import { ConfigStore } from '../core/config';
 import {
     PROJECT_PATTERN, CONTEXT_PATTERN, TAG_PATTERN, META_PATTERN,
     TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN,
-    DUE_KEY, COMPLETED_KEY,
+    DUE_KEY, isStandardMetaKey,
 } from '../shared/constants';
 import { isTodoEditor } from '../shared/file-matcher';
 import { debounce } from '../shared/debounce';
@@ -146,12 +146,10 @@ export class Decorator implements vscode.Disposable {
         });
 
         const allowedKeys = this.config.metadataKeys || [];
-        const isStandard = (k: string) => ([DUE_KEY, COMPLETED_KEY] as string[]).includes(k);
-
         const overdueDecs: vscode.DecorationOptions[] = [];
         const metaDecs = decorateMatches(META_PATTERN, (match) => {
             const [key, value] = match[0].split(':');
-            if (!isStandard(key) && !allowedKeys.includes(key)) {
+            if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) {
                 return null;
             }
             const startPos = editor.document.positionAt(match.index);
