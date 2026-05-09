@@ -10,8 +10,8 @@ export function getToggledText(lineText: string, complete: boolean, recordDate =
 
     if (complete) {
         let n = `${prefix}x${suffix}`;
-        if (recordDate && !n.includes(`${COMPLETED_KEY}:`)) {
-            n = n.trimEnd() + ` ${COMPLETED_KEY}:${formatDate(new Date())}`;
+        if (recordDate) {
+            n = n.replace(COMPLETED_DATE_PATTERN, '').trimEnd() + ` ${COMPLETED_KEY}:${formatDate(new Date())}`;
         }
         return n;
     }
