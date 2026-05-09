@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { TaskItem } from '../core/task-item';
-import { TagFilter } from '../sidebar/filters';
+import { createFilter } from '../sidebar/filters';
 
 suite('Filter Test Suite', () => {
     const createMockTask = (tags: string[] = []): TaskItem => {
@@ -13,7 +13,7 @@ suite('Filter Test Suite', () => {
     };
 
     test('TagFilter', () => {
-        const filter = new TagFilter(['urgent']);
+        const filter = createFilter('tag', ['urgent']);
         const taskWithTag = createMockTask(['urgent', 'bug']);
         const taskWithoutTag = createMockTask(['feature']);
 

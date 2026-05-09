@@ -6,40 +6,27 @@ export interface Filter {
     describe(): string;
 }
 
-export class TagFilter implements Filter {
-    constructor(public readonly tags: string[]) {}
+const KIND_CONFIG: Record<MetadataKind, { field: 'tags' | 'projects' | 'contexts'; prefix: string }> = {
+    tag:     { field: 'tags',     prefix: '#' },
+    project: { field: 'projects', prefix: '+' },
+    context: { field: 'contexts', prefix: '@' },
+};
+
+class MetadataFilter implements Filter {
+    constructor(
+        private readonly values: string[],
+        private readonly field: 'tags' | 'projects' | 'contexts',
+        private readonly prefix: string,
+    ) {}
 
     shouldInclude(task: TaskItem): boolean {
-        return this.tags.some(t => task.tags.includes(t));
+        return this.values.some(v => task[this.field].includes(v));
     }
 
-    describe(): string { return this.tags.map(t => `#${t}`).join(', '); }
-}
-
-export class ProjectFilter implements Filter {
-    constructor(public readonly projects: string[]) {}
-
-    shouldInclude(task: TaskItem): boolean {
-        return this.projects.some(p => task.projects.includes(p));
-    }
-
-    describe(): string { return this.projects.map(p => `+${p}`).join(', '); }
-}
-
-export class ContextFilter implements Filter {
-    constructor(public readonly contexts: string[]) {}
-
-    shouldInclude(task: TaskItem): boolean {
-        return this.contexts.some(c => task.contexts.includes(c));
-    }
-
-    describe(): string { return this.contexts.map(c => `@${c}`).join(', '); }
+    describe(): string { return this.values.map(v => `${this.prefix}${v}`).join(', '); }
 }
 
 export function createFilter(kind: MetadataKind, values: string[]): Filter {
-    switch (kind) {
-        case 'tag':     return new TagFilter(values);
-        case 'project': return new ProjectFilter(values);
-        case 'context': return new ContextFilter(values);
-    }
+    const { field, prefix } = KIND_CONFIG[kind];
+    return new MetadataFilter(values, field, prefix);
 }
