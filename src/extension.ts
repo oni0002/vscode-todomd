@@ -25,7 +25,7 @@ export function activate(context: vscode.ExtensionContext) {
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.project);
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.context);
-    setupStatusBar(context, todoStore);
+    setupStatusBar(context, todoStore, configStore);
     todoStore.refresh();
 }
 

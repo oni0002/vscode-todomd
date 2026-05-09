@@ -1,14 +1,19 @@
 import * as vscode from 'vscode';
 import { TodoStore } from '../core/todo-store';
+import { Config } from '../core/config';
 import { TaskItem, walkTasks } from '../core/task-item';
 import { isOverdue } from '../shared/date-utils';
 
-export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStore): void {
+export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStore, config: Config): void {
     const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
     item.command = 'todomd.createTodoFile';
     context.subscriptions.push(item);
 
     const update = () => {
+        if (!config.showStatusBar) {
+            item.hide();
+            return;
+        }
         const { incomplete, overdue } = countTasks(store.tasks);
         if (incomplete === 0) {
             item.text = '$(check-all) Todo';
@@ -27,6 +32,7 @@ export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStor
     };
 
     context.subscriptions.push(store.onDidChangeTasks(update));
+    context.subscriptions.push(config.onDidChangeConfig(update));
     update();
 }
 

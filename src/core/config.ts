@@ -5,6 +5,7 @@ export class Config implements vscode.Disposable {
     public dateDisplayFormat!: string;
     public metadataKeys!: string[];
     public recordCompletionDate!: boolean;
+    public showStatusBar!: boolean;
 
     private _onDidChangeConfig = new vscode.EventEmitter<void>();
     public readonly onDidChangeConfig: vscode.Event<void> = this._onDidChangeConfig.event;
@@ -31,5 +32,6 @@ export class Config implements vscode.Disposable {
         this.dateDisplayFormat = config.get<string>('dateDisplayFormat', 'relative');
         this.metadataKeys = config.get<string[]>('metadataKeys', []);
         this.recordCompletionDate = config.get<boolean>('recordCompletionDate', true);
+        this.showStatusBar = config.get<boolean>('showStatusBar', true);
     }
 }

@@ -400,6 +400,11 @@
           "type": "boolean",
           "default": true,
           "description": "When completing a task, automatically append completed:YYYY-MM-DD to the line."
+        },
+        "todomd.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the status bar item with incomplete and overdue task counts."
         }
       }
     },
