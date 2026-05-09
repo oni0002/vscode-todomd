@@ -1,15 +1,13 @@
 import { TaskItem } from '../core/task-item';
-import { MetadataKind } from '../core/metadata-types';
+import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
 
 export interface Filter {
     shouldInclude(task: TaskItem): boolean;
     describe(): string;
 }
 
-const KIND_CONFIG: Record<MetadataKind, { field: 'tags' | 'projects' | 'contexts'; prefix: string }> = {
-    tag:     { field: 'tags',     prefix: '#' },
-    project: { field: 'projects', prefix: '+' },
-    context: { field: 'contexts', prefix: '@' },
+const TASK_FIELDS: Record<MetadataKind, 'tags' | 'projects' | 'contexts'> = {
+    tag: 'tags', project: 'projects', context: 'contexts',
 };
 
 class MetadataFilter implements Filter {
@@ -27,6 +25,5 @@ class MetadataFilter implements Filter {
 }
 
 export function createFilter(kind: MetadataKind, values: string[]): Filter {
-    const { field, prefix } = KIND_CONFIG[kind];
-    return new MetadataFilter(values, field, prefix);
+    return new MetadataFilter(values, TASK_FIELDS[kind], METADATA_TYPES[kind].symbol);
 }

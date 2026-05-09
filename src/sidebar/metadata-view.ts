@@ -60,7 +60,7 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
         if (!newName || newName === item.name) {return;}
 
         try {
-            const success = await renameMetadata(this.config, item.name, newName, this.typeDef.renamePrefixes);
+            const success = await renameMetadata(this.config, item.name, newName, [this.typeDef.symbol]);
             if (!success) {vscode.window.showErrorMessage(`Failed to rename.`);}
         } catch (e) {
             vscode.window.showErrorMessage(`Failed to open todo file for renaming.`);
@@ -73,7 +73,7 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
         if (!element) {
             return this.store.getMetadataNames(this.typeDef.kind).map(name => {
                 const tasks = this.tasksFor(name);
-                return new MetadataTreeItem(name, tasks.length, this.typeDef.icon, this.typeDef.contextValue);
+                return new MetadataTreeItem(name, tasks.length, this.typeDef.icon, this.typeDef.kind);
             });
         }
         if (element instanceof MetadataTreeItem) {
