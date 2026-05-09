@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import {
     PROJECT_PATTERN, CONTEXT_PATTERN, TAG_PATTERN, META_PATTERN,
     TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN,
@@ -74,7 +74,7 @@ function detectPriorityDecorations(document: vscode.TextDocument): PriorityDecor
     return result;
 }
 
-export function setupDecorator(context: vscode.ExtensionContext, config: ConfigStore) {
+export function setupDecorator(context: vscode.ExtensionContext, config: Config) {
     const decorator = new Decorator(config);
     context.subscriptions.push(decorator);
 
@@ -87,7 +87,7 @@ export class Decorator implements vscode.Disposable {
     private types = createDecorationTypes();
     private disposables: vscode.Disposable[] = [];
 
-    constructor(private config: ConfigStore) {
+    constructor(private config: Config) {
         this.registerEvents();
     }
 

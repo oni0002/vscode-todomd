@@ -1,20 +1,12 @@
 import * as vscode from 'vscode';
 
-export interface ConfigStore {
-    readonly todoFile: string;
-    readonly dateDisplayFormat: string;
-    readonly metadataKeys: string[];
-    readonly recordCompletionDate: boolean;
-    readonly onDidChangeConfig: vscode.Event<void>;
-}
-
-export class Config implements ConfigStore {
+export class Config implements vscode.Disposable {
     public todoFile: string = 'todo.md';
     public dateDisplayFormat: string = 'relative';
     public metadataKeys: string[] = [];
     public recordCompletionDate: boolean = true;
 
-    private _onDidChangeConfig: vscode.EventEmitter<void> = new vscode.EventEmitter<void>();
+    private _onDidChangeConfig = new vscode.EventEmitter<void>();
     public readonly onDidChangeConfig: vscode.Event<void> = this._onDidChangeConfig.event;
     private _configListener: vscode.Disposable;
 

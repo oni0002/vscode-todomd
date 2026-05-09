@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import { TodoStore } from '../core/todo-store';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
 import { CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL, DUE_KEY } from '../shared/constants';
 import { isTodoFilePath } from '../shared/file-matcher';
 
-export function setupCompletion(context: vscode.ExtensionContext, store: TodoStore, config: ConfigStore) {
+export function setupCompletion(context: vscode.ExtensionContext, store: TodoStore, config: Config) {
     const completionProvider = new CompletionProvider(store, config);
     context.subscriptions.push(
         vscode.languages.registerCompletionItemProvider(
@@ -20,7 +20,7 @@ export function setupCompletion(context: vscode.ExtensionContext, store: TodoSto
  * Provides completion items for metadata (projects, contexts, tags, due dates).
  */
 export class CompletionProvider implements vscode.CompletionItemProvider {
-    constructor(private store: TodoStore, private config: ConfigStore) { }
+    constructor(private store: TodoStore, private config: Config) { }
 
     public provideCompletionItems(
         document: vscode.TextDocument,

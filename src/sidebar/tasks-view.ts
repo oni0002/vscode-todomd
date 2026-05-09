@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { TodoStore } from '../core/todo-store';
 import { TaskItem } from '../core/task-item';
 import { resolveTodoPath } from '../shared/file-matcher';
@@ -20,7 +20,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
 
     constructor(
         context: vscode.ExtensionContext,
-        config: ConfigStore,
+        config: Config,
         store: TodoStore,
     ) {
         super(context, config, store);

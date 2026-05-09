@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
-import { ConfigStore } from './config';
+import { Config } from './config';
 import { TodoStore } from './todo-store';
 import { isTodoFilePath } from '../shared/file-matcher';
 
-export function setupFileWatcher(context: vscode.ExtensionContext, config: ConfigStore, todo: TodoStore) {
+export function setupFileWatcher(context: vscode.ExtensionContext, config: Config, todo: TodoStore) {
     const watcher = new FileWatcher();
     context.subscriptions.push(watcher);
     watcher.watch(config.todoFile);

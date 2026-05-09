@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { TaskItem } from '../core/task-item';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { isOverdue } from '../shared/date-utils';
 
 /**
@@ -11,7 +11,7 @@ export class TaskTreeItem extends vscode.TreeItem {
         /** The underlying task item. */
         public readonly task: TaskItem,
         private readonly todoPath: string,
-        private readonly config: ConfigStore
+        private readonly config: Config
     ) {
         // If the task has children, it should be expanded
         const collapsibleState = task.children.length > 0

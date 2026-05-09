@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { setPriority, setDueDate, addMetadata, getDueDate, toggleTask as toggleTaskFn } from './task-edit';
 import { TodoStore } from '../core/todo-store';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
 import { isTodoEditor } from '../shared/file-matcher';
 
@@ -19,7 +19,7 @@ function wrapCommand<A extends unknown[]>(
     };
 }
 
-export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: ConfigStore) {
+export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: Config) {
     context.subscriptions.push(
         vscode.commands.registerCommand('todomd.toggle',
             wrapCommand('Failed to toggle task', () => toggleTask(config))),
@@ -36,19 +36,19 @@ export function setupEditorCommands(context: vscode.ExtensionContext, todo: Todo
     );
 }
 
-function activeTodoEditor(config: ConfigStore): vscode.TextEditor | undefined {
+function activeTodoEditor(config: Config): vscode.TextEditor | undefined {
     const editor = vscode.window.activeTextEditor;
     if (!editor || !isTodoEditor(editor, config.todoFile)) {return undefined;}
     return editor;
 }
 
-async function toggleTask(config: ConfigStore) {
+async function toggleTask(config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
     await toggleTaskFn(editor, undefined, config.recordCompletionDate);
 }
 
-async function pickAndSetPriority(config: ConfigStore) {
+async function pickAndSetPriority(config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
 
@@ -60,7 +60,7 @@ async function pickAndSetPriority(config: ConfigStore) {
     await setPriority(editor, priority);
 }
 
-async function pickAndSetDueDate(config: ConfigStore) {
+async function pickAndSetDueDate(config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
 
@@ -91,7 +91,7 @@ async function pickAndSetDueDate(config: ConfigStore) {
     await setDueDate(editor, input || '');
 }
 
-async function pickAndAddMetadata(store: TodoStore, type: 'context' | 'project' | 'tag', prefix: string, config: ConfigStore) {
+async function pickAndAddMetadata(store: TodoStore, type: 'context' | 'project' | 'tag', prefix: string, config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
 

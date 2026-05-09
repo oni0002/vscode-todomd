@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { TodoParser } from '../core/parser';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 
 suite('TaskParser Test Suite', () => {
     // Mock Config
@@ -9,7 +9,7 @@ suite('TaskParser Test Suite', () => {
         autoCloseParent: true,
         autoCloseChildren: true,
         metadataKeys: []
-    } as unknown as ConfigStore;
+    } as unknown as Config;
 
     const parser = new TodoParser(mockConfig);
 

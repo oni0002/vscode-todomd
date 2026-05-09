@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { TodoStore } from '../core/todo-store';
 import { closeTask, openTask } from '../editor/task-edit';
 import { TaskTreeItem } from './task-tree-item';
@@ -16,7 +16,7 @@ export abstract class AbstractTreeView<T extends vscode.TreeItem> implements vsc
 
     constructor(
         protected context: vscode.ExtensionContext,
-        protected config: ConfigStore,
+        protected config: Config,
         protected store: TodoStore,
     ) { }
 

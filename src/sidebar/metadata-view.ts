@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { TodoStore } from '../core/todo-store';
 import { TaskItem } from '../core/task-item';
 import { renameMetadata } from '../editor/rename';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 import { MetadataTypeDef } from '../core/metadata-types';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
@@ -16,7 +16,7 @@ export class MetadataView extends AbstractTreeView<MetadataElement> {
     constructor(
         context: vscode.ExtensionContext,
         store: TodoStore,
-        config: ConfigStore,
+        config: Config,
         protected readonly typeDef: MetadataTypeDef,
     ) {
         super(context, config, store);

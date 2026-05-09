@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { ConfigStore } from '../core/config';
+import { Config } from '../core/config';
 
 export async function renameMetadata(
-    config: ConfigStore,
+    config: Config,
     oldName: string,
     newName: string,
     prefixes: string[]

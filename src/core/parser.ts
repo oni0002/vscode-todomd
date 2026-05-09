@@ -1,5 +1,5 @@
 import { TaskItem } from './task-item';
-import type { ConfigStore } from './config';
+import { Config } from './config';
 import {
     TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN,
     PROJECT_PATTERN, CONTEXT_PATTERN, PRIORITY_PATTERN, META_PATTERN, TAG_PATTERN,
@@ -18,7 +18,7 @@ interface ParsedMetadata {
 }
 
 class TaskParser {
-    constructor(private _config: ConfigStore) {}
+    constructor(private _config: Config) {}
 
     public parseLine(text: string): ParsedMetadata {
         const allowedKeys = this._config.metadataKeys;
@@ -106,7 +106,7 @@ function generateCleanText(text: string, rangesToRemove: { start: number, end: n
 export class TodoParser {
     private _lineParser: TaskParser;
 
-    constructor(config: ConfigStore) {
+    constructor(config: Config) {
         this._lineParser = new TaskParser(config);
     }
 

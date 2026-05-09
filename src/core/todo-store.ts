@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { TaskItem } from './task-item';
-import { ConfigStore } from './config';
+import { Config } from './config';
 import { TodoParser } from './parser';
 import { MetadataKind } from './metadata-types';
 import { isTodoFilePath } from '../shared/file-matcher';
@@ -13,32 +13,19 @@ export interface UniqueMetadata {
     tags: string[];
 }
 
-export interface TodoStore {
-    readonly tasks: TaskItem[];
-    readonly config: ConfigStore;
-    readonly onDidChangeTasks: vscode.Event<void>;
-    refresh(): void;
-    /** Returns sorted unique names for the given metadata kind. */
-    getMetadataNames(kind: MetadataKind): string[];
-    /** Returns a flat list of tasks containing the given metadata value. */
-    getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[];
-    /** Returns sorted unique names for all metadata kinds. */
-    getUniqueMetadata(): UniqueMetadata;
-}
-
 /**
  * Store class responsible for managing the state of todo tasks.
  * Handles task parsing and data retrieval.
  */
-export class WorkspaceTodoStore implements TodoStore {
+export class TodoStore implements vscode.Disposable {
     private _tasks: TaskItem[] = [];
-    private _config: ConfigStore;
+    private _config: Config;
 
-    private _onDidChangeTasks: vscode.EventEmitter<void> = new vscode.EventEmitter<void>();
+    private _onDidChangeTasks = new vscode.EventEmitter<void>();
     /** Event fired when the tasks list is updated. */
     public readonly onDidChangeTasks: vscode.Event<void> = this._onDidChangeTasks.event;
 
-    constructor(config: ConfigStore) {
+    constructor(config: Config) {
         this._config = config;
         this._doRefresh();
     }
@@ -47,11 +34,15 @@ export class WorkspaceTodoStore implements TodoStore {
         return this._tasks;
     }
 
-    public get config(): ConfigStore {
+    public get config(): Config {
         return this._config;
     }
 
     public readonly refresh = debounce(() => this._doRefresh(), 200);
+
+    public dispose(): void {
+        this._onDidChangeTasks.dispose();
+    }
 
     private async _doRefresh(): Promise<void> {
         if (!vscode.workspace.workspaceFolders) {
@@ -89,12 +80,14 @@ export class WorkspaceTodoStore implements TodoStore {
         tag: 'tags', project: 'projects', context: 'contexts',
     };
 
+    /** Returns sorted unique names for the given metadata kind. */
     public getMetadataNames(kind: MetadataKind): string[] {
-        return this.getUniqueMetadata()[WorkspaceTodoStore.KIND_FIELD[kind]];
+        return this.getUniqueMetadata()[TodoStore.KIND_FIELD[kind]];
     }
 
+    /** Returns a flat list of tasks containing the given metadata value. */
     public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
-        const field = WorkspaceTodoStore.KIND_FIELD[kind];
+        const field = TodoStore.KIND_FIELD[kind];
         const results: TaskItem[] = [];
         this.traverseAll(this._tasks, t => {
             if (t[field].includes(name)) { results.push(t); }
@@ -102,7 +95,8 @@ export class WorkspaceTodoStore implements TodoStore {
         return results;
     }
 
-    public getUniqueMetadata(): { contexts: string[], projects: string[], tags: string[] } {
+    /** Returns sorted unique names for all metadata kinds. */
+    public getUniqueMetadata(): UniqueMetadata {
         const contexts = new Set<string>();
         const projects = new Set<string>();
         const tags = new Set<string>();
