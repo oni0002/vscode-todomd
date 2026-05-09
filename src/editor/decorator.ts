@@ -33,45 +33,6 @@ function createDecorationTypes(): Record<DecorationKey, vscode.TextEditorDecorat
     ) as Record<DecorationKey, vscode.TextEditorDecorationType>;
 }
 
-interface PriorityDecorations {
-    completed: vscode.DecorationOptions[];
-    priorityA: vscode.DecorationOptions[];
-    priorityB: vscode.DecorationOptions[];
-    priorityC: vscode.DecorationOptions[];
-    priorityDefault: vscode.DecorationOptions[];
-}
-
-function detectPriorityDecorations(document: vscode.TextDocument): PriorityDecorations {
-    const result: PriorityDecorations = {
-        completed: [], priorityA: [], priorityB: [], priorityC: [], priorityDefault: [],
-    };
-
-    for (let i = 0; i < document.lineCount; i++) {
-        const line = document.lineAt(i);
-        const taskMatch = line.text.match(TASK_LINE_PATTERN);
-        if (!taskMatch) {continue;}
-
-        if (COMPLETED_TASK_PATTERN.test(line.text)) {
-            result.completed.push({ range: line.range });
-        }
-
-        const contentStart = taskMatch[0].length;
-        const content = line.text.substring(contentStart);
-        const priorityMatch = content.match(/^\s*(\([A-Z]\))/);
-        if (!priorityMatch) {continue;}
-
-        const fn = priorityMatch[1];
-        const char = fn[1];
-        const pStart = contentStart + priorityMatch[0].indexOf(fn);
-        const range = new vscode.Range(i, pStart, i, pStart + fn.length);
-
-        if (char === 'A') {result.priorityA.push({ range });}
-        else if (char === 'B') {result.priorityB.push({ range });}
-        else if (char === 'C') {result.priorityC.push({ range });}
-        else {result.priorityDefault.push({ range });}
-    }
-    return result;
-}
 
 export function setupDecorator(context: vscode.ExtensionContext, config: Config) {
     const decorator = new Decorator(config);
@@ -116,53 +77,85 @@ export class Decorator implements vscode.Disposable {
         if (!editor || editor.document.languageId !== 'markdown') {return;}
         if (!isTodoEditor(editor, this.config.todoFile)) {return;}
 
-        const text = editor.document.getText();
-        const rangeOf = (start: number, end: number) =>
-            new vscode.Range(editor.document.positionAt(start), editor.document.positionAt(end));
+        const doc = editor.document;
+        const allowedKeys = this.config.metadataKeys || [];
 
         const projectDecs: vscode.DecorationOptions[] = [];
-        for (const m of text.matchAll(PROJECT_PATTERN)) {
-            projectDecs.push({ range: rangeOf(m.index, m.index + m[0].length) });
-        }
-
         const contextDecs: vscode.DecorationOptions[] = [];
-        for (const m of text.matchAll(CONTEXT_PATTERN)) {
-            contextDecs.push({ range: rangeOf(m.index, m.index + m[0].length) });
-        }
-
         const tagDecs: vscode.DecorationOptions[] = [];
-        for (const m of text.matchAll(TAG_PATTERN)) {
-            const hashIndex = m[0].indexOf('#');
-            tagDecs.push({ range: rangeOf(m.index + hashIndex, m.index + m[0].length) });
-        }
-
-        const allowedKeys = this.config.metadataKeys || [];
         const metaDecs: vscode.DecorationOptions[] = [];
         const overdueDecs: vscode.DecorationOptions[] = [];
-        for (const m of text.matchAll(META_PATTERN)) {
-            const [key, value] = m[0].split(':');
-            if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
-            const range = rangeOf(m.index, m.index + m[0].length);
-            if (key === DUE_KEY && value && isOverdue(value)) {
-                overdueDecs.push({ range });
-            } else {
-                metaDecs.push({ range });
+        const completedDecs: vscode.DecorationOptions[] = [];
+        const priorityA: vscode.DecorationOptions[] = [];
+        const priorityB: vscode.DecorationOptions[] = [];
+        const priorityC: vscode.DecorationOptions[] = [];
+        const priorityDefault: vscode.DecorationOptions[] = [];
+
+        const rangeOf = (line: number, start: number, end: number) =>
+            new vscode.Range(line, start, line, end);
+
+        let inCodeBlock = false;
+        for (let i = 0; i < doc.lineCount; i++) {
+            const { text } = doc.lineAt(i);
+
+            if (/^\s*```/.test(text)) { inCodeBlock = !inCodeBlock; continue; }
+            if (inCodeBlock) { continue; }
+
+            const taskMatch = text.match(TASK_LINE_PATTERN);
+            if (!taskMatch) { continue; }
+
+            if (COMPLETED_TASK_PATTERN.test(text)) {
+                completedDecs.push({ range: doc.lineAt(i).range });
+            }
+
+            const contentStart = taskMatch[0].length;
+            const content = text.substring(contentStart);
+
+            const priorityMatch = content.match(/^\s*(\([A-Z]\))/);
+            if (priorityMatch) {
+                const fn = priorityMatch[1];
+                const pStart = contentStart + priorityMatch[0].indexOf(fn);
+                const range = rangeOf(i, pStart, pStart + fn.length);
+                const char = fn[1];
+                if (char === 'A') { priorityA.push({ range }); }
+                else if (char === 'B') { priorityB.push({ range }); }
+                else if (char === 'C') { priorityC.push({ range }); }
+                else { priorityDefault.push({ range }); }
+            }
+
+            for (const m of text.matchAll(PROJECT_PATTERN)) {
+                projectDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
+            }
+            for (const m of text.matchAll(CONTEXT_PATTERN)) {
+                contextDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
+            }
+            for (const m of text.matchAll(TAG_PATTERN)) {
+                const hashIndex = m[0].indexOf('#');
+                tagDecs.push({ range: rangeOf(i, m.index + hashIndex, m.index + m[0].length) });
+            }
+            for (const m of text.matchAll(META_PATTERN)) {
+                const [key, value] = m[0].split(':');
+                if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
+                const range = rangeOf(i, m.index, m.index + m[0].length);
+                if (key === DUE_KEY && value && isOverdue(value)) {
+                    overdueDecs.push({ range });
+                } else {
+                    metaDecs.push({ range });
+                }
             }
         }
 
-        const priorities = detectPriorityDecorations(editor.document);
-
         const decsMap: Record<DecorationKey, vscode.DecorationOptions[]> = {
-            project:       projectDecs,
-            context:       contextDecs,
-            meta:          metaDecs,
-            completed:     priorities.completed,
-            tag:           tagDecs,
-            priorityA:     priorities.priorityA,
-            priorityB:     priorities.priorityB,
-            priorityC:     priorities.priorityC,
-            priorityDefault: priorities.priorityDefault,
-            overdue:       overdueDecs,
+            project:         projectDecs,
+            context:         contextDecs,
+            meta:            metaDecs,
+            completed:       completedDecs,
+            tag:             tagDecs,
+            priorityA,
+            priorityB,
+            priorityC,
+            priorityDefault,
+            overdue:         overdueDecs,
         };
         for (const key of Object.keys(decsMap) as DecorationKey[]) {
             editor.setDecorations(this.types[key], decsMap[key]);
