@@ -1,5 +1,3 @@
-import { getRelativeDate } from '../shared/date-utils';
-
 /**
  * Represents a single task item in the todo list.
  */
@@ -28,16 +26,6 @@ export class TaskItem {
         this.due = data.due;
         this.completedAt = data.completedAt;
         this.metadata = data.metadata || {};
-    }
-
-    /**
-     * Gets the relative due date string (e.g. "Today", "+1 day").
-     */
-    public getRelativeDue(): string | undefined {
-        if (!this.due) {
-            return undefined;
-        }
-        return getRelativeDate(this.due);
     }
 }
 

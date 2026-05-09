@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { TaskItem } from '../core/task-item';
 import { Config } from '../core/config';
-import { isOverdue } from '../shared/date-utils';
+import { isOverdue, getRelativeDate } from '../shared/date-utils';
 
 /**
  * Represents a node in the Todo List TreeView.
@@ -60,11 +60,10 @@ export class TaskTreeItem extends vscode.TreeItem {
 
         if (this.config.dateDisplayFormat === 'iso') {
             return this.task.due;
-        } else if (this.config.dateDisplayFormat === 'relative') {
-            const relative = this.task.getRelativeDue();
-            return relative ? relative : '';
         }
-
+        if (this.config.dateDisplayFormat === 'relative') {
+            return getRelativeDate(this.task.due);
+        }
         return '';
     }
 }
