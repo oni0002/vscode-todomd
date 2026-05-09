@@ -80,7 +80,7 @@ export async function addMetadata(editor: vscode.TextEditor, prefix: string, val
 
 export function getDueDate(editor: vscode.TextEditor): { current: string | undefined, today: string } {
     const lineText = editor.document.lineAt(editor.selection.active.line).text;
-    const dueMatch = lineText.match(new RegExp(`${DUE_KEY}:(\\d{4}-\\d{2}-\\d{2})`));
+    const dueMatch = lineText.matchAll(DUE_DATE_PATTERN).next().value;
     return { current: dueMatch ? dueMatch[1] : undefined, today: formatDate(new Date()) };
 }
 
