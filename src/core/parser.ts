@@ -40,46 +40,32 @@ function parseLine(text: string, allowedKeys: string[]): ParsedMetadata {
     let completedAt: string | undefined;
     const metadata: Record<string, string> = {};
 
-    const extractMatches = (regex: RegExp, callback: (match: RegExpExecArray) => void) => {
-        let m;
-        regex.lastIndex = 0;
-        while ((m = regex.exec(maskedText)) !== null) {
-            callback(m);
-            if (regex.lastIndex === m.index) { regex.lastIndex++; }
-        }
-    };
-
-    // Extract projects
-    extractMatches(PROJECT_PATTERN, (m) => {
+    for (const m of maskedText.matchAll(PROJECT_PATTERN)) {
         projects.push(m[1]);
         markForRemoval(m.index, m[0].length);
-    });
+    }
 
-    // Extract contexts
-    extractMatches(CONTEXT_PATTERN, (m) => {
+    for (const m of maskedText.matchAll(CONTEXT_PATTERN)) {
         contexts.push(m[1]);
         markForRemoval(m.index, m[0].length);
-    });
+    }
 
-    // Extract tags
-    extractMatches(TAG_PATTERN, (m) => {
+    for (const m of maskedText.matchAll(TAG_PATTERN)) {
         tags.push(m[2]);
         markForRemoval(m.index, m[0].length);
-    });
+    }
 
-    // Extract metadata key-value pairs
-    extractMatches(META_PATTERN, (m) => {
+    for (const m of maskedText.matchAll(META_PATTERN)) {
         const [key, value] = m[0].split(':');
-        if (!key || !value) { return; }
-        const isStandard = isStandardMetaKey(key);
-        if (!isStandard && !allowedKeys.includes(key)) { return; }
+        if (!key || !value) { continue; }
+        if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
 
         if (key === DUE_KEY) { due = value; }
         else if (key === COMPLETED_KEY) { completedAt = value; }
         else { metadata[key] = value; }
 
         markForRemoval(m.index, m[0].length);
-    });
+    }
 
     const label = extractLabel(text, rangesToRemove);
     return { priority, projects, contexts, tags, due, completedAt, metadata, label };

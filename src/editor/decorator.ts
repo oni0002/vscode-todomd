@@ -11,7 +11,7 @@ import { isOverdue } from '../shared/date-utils';
 
 type DecorationKey =
     | 'project' | 'context' | 'meta' | 'completed' | 'tag'
-    | 'priorityA' | 'priorityB' | 'priorityC' | 'priorityOther' | 'overdue';
+    | 'priorityA' | 'priorityB' | 'priorityC' | 'priorityDefault' | 'overdue';
 
 const DECORATION_DEFS: Record<DecorationKey, vscode.DecorationRenderOptions> = {
     project:       { color: new vscode.ThemeColor('todomd.project'), fontWeight: 'bold' },
@@ -22,7 +22,7 @@ const DECORATION_DEFS: Record<DecorationKey, vscode.DecorationRenderOptions> = {
     priorityA:     { color: new vscode.ThemeColor('todomd.priorityA'), fontWeight: 'bold' },
     priorityB:     { color: new vscode.ThemeColor('todomd.priorityB'), fontWeight: 'bold' },
     priorityC:     { color: new vscode.ThemeColor('todomd.priorityC'), fontWeight: 'bold' },
-    priorityOther: { color: new vscode.ThemeColor('todomd.priority') },
+    priorityDefault: { color: new vscode.ThemeColor('todomd.priority') },
     overdue:       { color: new vscode.ThemeColor('todomd.overdue'), fontWeight: 'bold' },
 };
 
@@ -38,12 +38,12 @@ interface PriorityDecorations {
     priorityA: vscode.DecorationOptions[];
     priorityB: vscode.DecorationOptions[];
     priorityC: vscode.DecorationOptions[];
-    priorityOther: vscode.DecorationOptions[];
+    priorityDefault: vscode.DecorationOptions[];
 }
 
 function detectPriorityDecorations(document: vscode.TextDocument): PriorityDecorations {
     const result: PriorityDecorations = {
-        completed: [], priorityA: [], priorityB: [], priorityC: [], priorityOther: [],
+        completed: [], priorityA: [], priorityB: [], priorityC: [], priorityDefault: [],
     };
 
     for (let i = 0; i < document.lineCount; i++) {
@@ -69,7 +69,7 @@ function detectPriorityDecorations(document: vscode.TextDocument): PriorityDecor
         if (char === 'A') {result.priorityA.push({ range });}
         else if (char === 'B') {result.priorityB.push({ range });}
         else if (char === 'C') {result.priorityC.push({ range });}
-        else {result.priorityOther.push({ range });}
+        else {result.priorityDefault.push({ range });}
     }
     return result;
 }
@@ -118,49 +118,38 @@ export class Decorator implements vscode.Disposable {
         if (!isTodoEditor(editor, this.config.todoFile)) {return;}
 
         const text = editor.document.getText();
-        const decorateMatches = (regex: RegExp, callback?: (match: RegExpExecArray) => vscode.Range | null) => {
-            const ranges: vscode.DecorationOptions[] = [];
-            regex.lastIndex = 0;
-            let match;
-            while ((match = regex.exec(text))) {
-                if (callback) {
-                    const range = callback(match);
-                    if (range) {ranges.push({ range });}
-                } else {
-                    const startPos = editor.document.positionAt(match.index);
-                    const endPos = editor.document.positionAt(match.index + match[0].length);
-                    ranges.push({ range: new vscode.Range(startPos, endPos) });
-                }
-            }
-            return ranges;
-        };
+        const rangeOf = (start: number, end: number) =>
+            new vscode.Range(editor.document.positionAt(start), editor.document.positionAt(end));
 
-        const projectDecs = decorateMatches(PROJECT_PATTERN);
-        const contextDecs = decorateMatches(CONTEXT_PATTERN);
-        const tagDecs = decorateMatches(TAG_PATTERN, (match) => {
-            const fullMatch = match[0];
-            const hashIndex = fullMatch.indexOf('#');
-            const startPos = editor.document.positionAt(match.index + hashIndex);
-            const endPos = editor.document.positionAt(match.index + fullMatch.length);
-            return new vscode.Range(startPos, endPos);
-        });
+        const projectDecs: vscode.DecorationOptions[] = [];
+        for (const m of text.matchAll(PROJECT_PATTERN)) {
+            projectDecs.push({ range: rangeOf(m.index, m.index + m[0].length) });
+        }
+
+        const contextDecs: vscode.DecorationOptions[] = [];
+        for (const m of text.matchAll(CONTEXT_PATTERN)) {
+            contextDecs.push({ range: rangeOf(m.index, m.index + m[0].length) });
+        }
+
+        const tagDecs: vscode.DecorationOptions[] = [];
+        for (const m of text.matchAll(TAG_PATTERN)) {
+            const hashIndex = m[0].indexOf('#');
+            tagDecs.push({ range: rangeOf(m.index + hashIndex, m.index + m[0].length) });
+        }
 
         const allowedKeys = this.config.metadataKeys || [];
+        const metaDecs: vscode.DecorationOptions[] = [];
         const overdueDecs: vscode.DecorationOptions[] = [];
-        const metaDecs = decorateMatches(META_PATTERN, (match) => {
-            const [key, value] = match[0].split(':');
-            if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) {
-                return null;
-            }
-            const startPos = editor.document.positionAt(match.index);
-            const endPos = editor.document.positionAt(match.index + match[0].length);
-            const range = new vscode.Range(startPos, endPos);
+        for (const m of text.matchAll(META_PATTERN)) {
+            const [key, value] = m[0].split(':');
+            if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
+            const range = rangeOf(m.index, m.index + m[0].length);
             if (key === DUE_KEY && value && isOverdue(value)) {
                 overdueDecs.push({ range });
-                return null;
+            } else {
+                metaDecs.push({ range });
             }
-            return range;
-        });
+        }
 
         const priorities = detectPriorityDecorations(editor.document);
 
@@ -173,7 +162,7 @@ export class Decorator implements vscode.Disposable {
             priorityA:     priorities.priorityA,
             priorityB:     priorities.priorityB,
             priorityC:     priorities.priorityC,
-            priorityOther: priorities.priorityOther,
+            priorityDefault: priorities.priorityDefault,
             overdue:       overdueDecs,
         };
         for (const key of Object.keys(decsMap) as DecorationKey[]) {
