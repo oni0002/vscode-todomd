@@ -3,7 +3,7 @@ import * as path from 'path';
 import { TaskItem } from './task-item';
 import { Config } from './config';
 import { TodoParser } from './parser';
-import { MetadataKind } from './metadata-types';
+import { MetadataKind, METADATA_TYPES } from './metadata-types';
 import { isTodoFilePath } from '../shared/file-matcher';
 
 export interface UniqueMetadata {
@@ -72,18 +72,14 @@ export class TodoStore implements vscode.Disposable {
         }
     }
 
-    private static readonly KIND_FIELD: Record<MetadataKind, 'tags' | 'projects' | 'contexts'> = {
-        tag: 'tags', project: 'projects', context: 'contexts',
-    };
-
     /** Returns sorted unique names for the given metadata kind. */
     public getMetadataNames(kind: MetadataKind): string[] {
-        return this.getUniqueMetadata()[TodoStore.KIND_FIELD[kind]];
+        return this.getUniqueMetadata()[METADATA_TYPES[kind].field];
     }
 
     /** Returns a flat list of tasks containing the given metadata value. */
     public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
-        const field = TodoStore.KIND_FIELD[kind];
+        const { field } = METADATA_TYPES[kind];
         const results: TaskItem[] = [];
         this.traverseAll(this._tasks, t => {
             if (t[field].includes(name)) { results.push(t); }

@@ -6,8 +6,12 @@ import { CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL } from '../shared/constants'
 export type MetadataKind = 'tag' | 'project' | 'context';
 
 /** Static descriptor for one MetadataKind. Centralizes per-kind configuration so views and commands read from one place. */
+export type MetadataField = 'tags' | 'projects' | 'contexts';
+
 export interface MetadataTypeDef {
     kind: MetadataKind;
+    /** TaskItem field name holding values of this kind. */
+    field: MetadataField;
     /** Inline symbol used in the document (e.g. "#", "+", "@"). */
     symbol: string;
     /** VS Code ThemeIcon name for sidebar entries. */
@@ -22,6 +26,7 @@ export interface MetadataTypeDef {
 
 const TAG_TYPE: MetadataTypeDef = {
     kind: 'tag',
+    field: 'tags',
     symbol: TAG_SYMBOL,
     icon: 'tag',
     viewId: 'todomd.tagsView',
@@ -31,6 +36,7 @@ const TAG_TYPE: MetadataTypeDef = {
 
 const PROJECT_TYPE: MetadataTypeDef = {
     kind: 'project',
+    field: 'projects',
     symbol: PROJECT_SYMBOL,
     icon: 'repo',
     viewId: 'todomd.projectsView',
@@ -40,6 +46,7 @@ const PROJECT_TYPE: MetadataTypeDef = {
 
 const CONTEXT_TYPE: MetadataTypeDef = {
     kind: 'context',
+    field: 'contexts',
     symbol: CONTEXT_SYMBOL,
     icon: 'mention',
     viewId: 'todomd.contextsView',
