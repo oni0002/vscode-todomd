@@ -1,9 +1,9 @@
-out
-dist
-node_modules
+out/
+dist/
+node_modules/
 .agents/
 .claude/
 .vscode/
 .vscode-test/
 *.vsix
-test
+test-data/

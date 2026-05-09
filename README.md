@@ -28,26 +28,26 @@ Enrich them with optional inline markers:
 ## Example
 
 ```markdown
-- [ ] (A) Launch v2.0 +release due:2025-06-15
-  - [ ] Write release notes +release @writing
-  - [ ] Update landing page +release @frontend #wip
-    - Design reference: https://example.com/design
+- [ ] (A) Prepare v2.0 release +release @writing due:2025-06-15
+  - [ ] Write release notes +release @writing #draft
+    - Keep it user-facing; skip internal refactors
+  - [ ] Update landing page copy +release @frontend
   - [x] Freeze feature scope completed:2025-05-28
 
-- [ ] Refactor auth module +backend #tech-debt due:2025-06-30
-  - [ ] (B) Replace JWT library +backend @security
-    - Current library has known CVE, see issue #42
-  - [ ] Add refresh token support +backend
+- [ ] (B) Refactor authentication +backend due:2025-06-30
+  - [ ] Replace token library +backend @security #breaking-change
+    - New library supports RS256 and ES256
+  - [ ] Add refresh token endpoint +backend
   - [ ] Update integration tests +backend @ci
 
-- [ ] Q2 retrospective meeting @team due:2025-06-27
-  - Agenda doc: https://internal.example.com/retro-q2
+- [ ] Team retrospective @team due:2025-06-27
   - [ ] Send calendar invite @team
-  - [ ] Prepare slides @writing
+  - [ ] Prepare slide deck @writing
+  - Async notes go here as plain indented lines
 
 - [x] Set up CI pipeline +devops @ci completed:2025-05-10
   - [x] Configure GitHub Actions completed:2025-05-08
-  - [x] Add lint and test jobs completed:2025-05-09
+  - [x] Add lint and test steps completed:2025-05-09
 ```
 
 ## Views
