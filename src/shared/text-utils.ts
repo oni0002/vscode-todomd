@@ -27,7 +27,12 @@ export function updatePriority(text: string, value: string | undefined): string 
     return result;
 }
 
-export function getIndentLevel(text: string): number {
+export function getIndentLevel(text: string, tabSize = 1): number {
     const match = text.match(/^(\s*)/);
-    return match ? match[1].length : 0;
+    if (!match) { return 0; }
+    let level = 0;
+    for (const char of match[1]) {
+        level += char === '\t' ? tabSize : 1;
+    }
+    return level;
 }

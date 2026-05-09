@@ -71,7 +71,7 @@ class TaskParser {
             const [key, value] = m[0].split(':');
             if (!key || !value) {return;}
             const isStandard = ([DUE_KEY, COMPLETED_KEY] as string[]).includes(key);
-            if (allowedKeys.length > 0 && !isStandard && !allowedKeys.includes(key)) {return;}
+            if (!isStandard && !allowedKeys.includes(key)) {return;}
 
             if (key === DUE_KEY) {due = value;}
             else if (key === COMPLETED_KEY) {completedAt = value;}
