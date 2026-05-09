@@ -4,19 +4,6 @@ import { formatDate } from '../shared/date-utils';
 import { escapeRegExp, getToggledText, updatePriority } from '../shared/text-utils';
 
 /**
- * Applies multiple text edits to the given editor in a single operation.
- */
-export async function applyEdits(
-    editor: vscode.TextEditor,
-    edits: { range: vscode.Range, newText: string }[]
-): Promise<void> {
-    if (edits.length === 0) { return; }
-    await editor.edit(editBuilder => {
-        edits.forEach(e => editBuilder.replace(e.range, e.newText));
-    });
-}
-
-/**
  * Toggles the status of specific tasks.
  */
 export async function toggleTask(
@@ -70,7 +57,8 @@ async function toggleSelection(editor: vscode.TextEditor, recordCompletionDate: 
         if (newText !== undefined) { edits.push({ range: line.range, newText }); }
     }
 
-    await applyEdits(editor, edits);
+    if (edits.length === 0) { return; }
+    await editor.edit(b => edits.forEach(e => b.replace(e.range, e.newText)));
 }
 
 /**
@@ -79,7 +67,7 @@ async function toggleSelection(editor: vscode.TextEditor, recordCompletionDate: 
 export async function closeTask(editor: vscode.TextEditor, targetLine: number, recordCompletionDate = true): Promise<void> {
     const line = editor.document.lineAt(targetLine);
     if (!TASK_LINE_PATTERN.test(line.text) || COMPLETED_TASK_PATTERN.test(line.text)) { return; }
-    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, true, recordCompletionDate) }]);
+    await editor.edit(b => b.replace(line.range, getToggledText(line.text, true, recordCompletionDate)));
 }
 
 /**
@@ -88,7 +76,7 @@ export async function closeTask(editor: vscode.TextEditor, targetLine: number, r
 export async function openTask(editor: vscode.TextEditor, targetLine: number): Promise<void> {
     const line = editor.document.lineAt(targetLine);
     if (!TASK_LINE_PATTERN.test(line.text) || !COMPLETED_TASK_PATTERN.test(line.text)) { return; }
-    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, false) }]);
+    await editor.edit(b => b.replace(line.range, getToggledText(line.text, false)));
 }
 
 export async function setPriority(editor: vscode.TextEditor, priority: string): Promise<void> {
@@ -132,5 +120,6 @@ async function modifyTask(editor: vscode.TextEditor, callback: (text: string) =>
         }
     }
 
-    await applyEdits(editor, edits);
+    if (edits.length === 0) { return; }
+    await editor.edit(b => edits.forEach(e => b.replace(e.range, e.newText)));
 }
