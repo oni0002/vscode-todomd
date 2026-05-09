@@ -8,6 +8,7 @@ import { setupContextKeys } from './editor/context-keys';
 import { setupFileWatcher } from './core/watcher';
 import { setupTasksView } from './sidebar/tasks-view';
 import { setupMetadataView } from './sidebar/metadata-view';
+import { setupStatusBar } from './sidebar/status-bar';
 import { METADATA_TYPES } from './core/metadata-types';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -24,7 +25,7 @@ export function activate(context: vscode.ExtensionContext) {
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.project);
     setupMetadataView(context, todoStore, configStore, METADATA_TYPES.context);
-
+    setupStatusBar(context, todoStore);
     todoStore.refresh();
 }
 
