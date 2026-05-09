@@ -31,8 +31,10 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
             treeDataProvider: this,
             manageCheckboxStateManually: true
         });
-        wireTreeView(context, this.treeView, store, config, () => this.refresh());
-        context.subscriptions.push(store.onDidChangeTasks(() => this.updateBadge()));
+        wireTreeView(context, this.treeView, store, config, () => {
+            this.updateBadge();
+            this.refresh();
+        });
         this.updateBadge();
         this.registerCommands();
     }
