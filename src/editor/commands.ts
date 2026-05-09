@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { setPriority, setDueDate, addMetadata, getDueDate, toggleTask as toggleTaskFn } from './task-edit';
+import { setPriority, setDueDate, addMetadata, getDueDate, toggleTask } from './task-edit';
 import { TodoStore } from '../core/todo-store';
 import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
@@ -22,7 +22,7 @@ function wrapCommand<A extends unknown[]>(
 export function setupEditorCommands(context: vscode.ExtensionContext, todo: TodoStore, config: Config) {
     context.subscriptions.push(
         vscode.commands.registerCommand('todomd.toggle',
-            wrapCommand('Failed to toggle task', () => toggleTask(config))),
+            wrapCommand('Failed to toggle task', () => runToggle(config))),
         vscode.commands.registerCommand('todomd.setPriority',
             wrapCommand('Failed to set priority', () => pickAndSetPriority(config))),
         vscode.commands.registerCommand('todomd.setDue',
@@ -42,10 +42,10 @@ function activeTodoEditor(config: Config): vscode.TextEditor | undefined {
     return editor;
 }
 
-async function toggleTask(config: Config) {
+async function runToggle(config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
-    await toggleTaskFn(editor, undefined, config.recordCompletionDate);
+    await toggleTask(editor, undefined, config.recordCompletionDate);
 }
 
 async function pickAndSetPriority(config: Config) {
