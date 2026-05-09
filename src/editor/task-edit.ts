@@ -22,23 +22,20 @@ export async function applyEdits(
 export async function toggleTask(
     editor: vscode.TextEditor,
     targetLine?: number,
-    recordCompletionDate = true
+    recordCompletionDate = true,
 ): Promise<void> {
-    // If a specific line is targeted, toggle only that line
-    if (targetLine !== undefined) {
-        await toggleSingleLine(editor, targetLine, recordCompletionDate);
-        return;
-    }
-
-    // If selection is empty, toggle the line at the cursor
     const selection = editor.selection;
-    if (selection.isEmpty) {
-        await toggleSingleLine(editor, selection.active.line, recordCompletionDate);
-        return;
+    const lineIndex = targetLine ?? (selection.isEmpty ? selection.active.line : undefined);
+
+    if (lineIndex === undefined) {
+        return toggleSelection(editor, recordCompletionDate);
     }
 
-    // Otherwise, toggle all lines in the selection
-    await toggleSelection(editor, recordCompletionDate);
+    const lineText = editor.document.lineAt(lineIndex).text;
+    if (COMPLETED_TASK_PATTERN.test(lineText)) {
+        return openTask(editor, lineIndex);
+    }
+    return closeTask(editor, lineIndex, recordCompletionDate);
 }
 
 /**
@@ -92,17 +89,6 @@ export async function openTask(editor: vscode.TextEditor, targetLine: number): P
     const line = editor.document.lineAt(targetLine);
     if (!TASK_LINE_PATTERN.test(line.text) || !COMPLETED_TASK_PATTERN.test(line.text)) { return; }
     await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, false) }]);
-}
-
-/**
- * Toggles the status of a single line task
- */
-function toggleSingleLine(editor: vscode.TextEditor, lineIndex: number, recordCompletionDate = true): Promise<void> {
-    const lineText = editor.document.lineAt(lineIndex).text;
-    if (COMPLETED_TASK_PATTERN.test(lineText)) {
-        return openTask(editor, lineIndex);
-    }
-    return closeTask(editor, lineIndex, recordCompletionDate);
 }
 
 export async function setPriority(editor: vscode.TextEditor, priority: string): Promise<void> {
