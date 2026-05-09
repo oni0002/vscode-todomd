@@ -4,6 +4,7 @@ import { TodoStore } from '../core/todo-store';
 import { Config } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';
 import { isTodoEditor } from '../shared/file-matcher';
+import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
 
 function wrapCommand<A extends unknown[]>(
     label: string,
@@ -28,11 +29,11 @@ export function setupEditorCommands(context: vscode.ExtensionContext, todo: Todo
         vscode.commands.registerCommand('todomd.setDue',
             wrapCommand('Failed to set due date', () => pickAndSetDueDate(config))),
         vscode.commands.registerCommand('todomd.setContext',
-            wrapCommand('Failed to set context', () => pickAndAddMetadata(todo, 'context', '@', config))),
+            wrapCommand('Failed to set context', () => pickAndAddMetadata(todo, 'context', config))),
         vscode.commands.registerCommand('todomd.setProject',
-            wrapCommand('Failed to set project', () => pickAndAddMetadata(todo, 'project', '+', config))),
+            wrapCommand('Failed to set project', () => pickAndAddMetadata(todo, 'project', config))),
         vscode.commands.registerCommand('todomd.setTag',
-            wrapCommand('Failed to set tag', () => pickAndAddMetadata(todo, 'tag', '#', config))),
+            wrapCommand('Failed to set tag', () => pickAndAddMetadata(todo, 'tag', config))),
     );
 }
 
@@ -91,7 +92,7 @@ async function pickAndSetDueDate(config: Config) {
     await setDueDate(editor, input || '');
 }
 
-async function pickAndAddMetadata(store: TodoStore, type: 'context' | 'project' | 'tag', prefix: string, config: Config) {
+async function pickAndAddMetadata(store: TodoStore, kind: MetadataKind, config: Config) {
     const editor = activeTodoEditor(config);
     if (!editor) {return;}
 
@@ -100,28 +101,24 @@ async function pickAndAddMetadata(store: TodoStore, type: 'context' | 'project' 
         type: 'item' | 'new';
     }
 
-    const metadata = store.getUniqueMetadata();
-    const items =
-        type === 'context' ? metadata.contexts :
-        type === 'project' ? metadata.projects :
-                             metadata.tags;
-    const icon = type === 'context' ? '$(mention)' : type === 'project' ? '$(project)' : '$(tag)';
+    const { icon, symbol } = METADATA_TYPES[kind];
+    const items = store.getMetadataNames(kind);
 
     const quickPickItems: MetadataPickItem[] = [
-        { label: '$(add) New', description: `Add new ${type}`, type: 'new' },
+        { label: '$(add) New', description: `Add new ${kind}`, type: 'new' },
         { label: '', kind: vscode.QuickPickItemKind.Separator } as MetadataPickItem,
-        ...items.map(label => ({ label: `${icon} ${label}`, value: label, type: 'item' } as MetadataPickItem))
+        ...items.map(label => ({ label: `$(${icon}) ${label}`, value: label, type: 'item' } as MetadataPickItem))
     ];
 
-    const selected = await vscode.window.showQuickPick(quickPickItems, { placeHolder: `Select ${type}` });
+    const selected = await vscode.window.showQuickPick(quickPickItems, { placeHolder: `Select ${kind}` });
     if (!selected) {return;}
 
     let value = selected.value;
     if (selected.type === 'new') {
-        const input = await vscode.window.showInputBox({ prompt: `Enter new ${type} name` });
+        const input = await vscode.window.showInputBox({ prompt: `Enter new ${kind} name` });
         if (!input) {return;}
         value = input;
     }
 
-    if (value) {await addMetadata(editor, prefix, value);}
+    if (value) {await addMetadata(editor, symbol, value);}
 }
