@@ -17,7 +17,7 @@ export function activate(context: vscode.ExtensionContext) {
     registerEditorEvents(context);
     setupEditorCommands(context, todoStore, configStore);
     setupDecorator(context, configStore);
-    setupCompletion(context, todoStore);
+    setupCompletion(context, todoStore, configStore);
     setupFileWatcher(context, configStore, todoStore);
     new TasksView(context, configStore, todoStore);
     new MetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
