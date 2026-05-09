@@ -1,14 +1,14 @@
 import { COMPLETED_KEY, COMPLETED_DATE_PATTERN } from './constants';
 import { formatDate } from './date-utils';
 
-export function getToggledText(lineText: string, complete: boolean, recordDate = true): string {
+export function getToggledText(lineText: string, completed: boolean, recordDate = true): string {
     const m = lineText.match(/^(\s*-\s*\[)([\sxX])(\].*)$/);
     if (!m) { return lineText; }
 
     const prefix = m[1];
     const suffix = m[3];
 
-    if (complete) {
+    if (completed) {
         let n = `${prefix}x${suffix}`;
         if (recordDate) {
             n = n.replace(COMPLETED_DATE_PATTERN, '').trimEnd() + ` ${COMPLETED_KEY}:${formatDate(new Date())}`;

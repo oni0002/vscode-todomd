@@ -5,7 +5,7 @@ import { TASK_LINE_PATTERN } from '../shared/constants';
  * Registers event listeners for editor events.
  * @param context The extension context.
  */
-export function registerEditorEvents(context: vscode.ExtensionContext) {
+export function setupEditorEvents(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.window.onDidChangeTextEditorSelection(e => updateContextKey(e.textEditor)),
         vscode.window.onDidChangeActiveTextEditor(e => updateContextKey(e))
