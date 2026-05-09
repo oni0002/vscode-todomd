@@ -32,84 +32,41 @@ export function getRelativeDate(dateStr: string): string {
     return `${sign}${diffDays} ${unit}`;
 }
 
-/**
- * Formats a date as a string in YYYY-MM-DD format.
- * 
- * @param d The date to format.
- * @returns The formatted date string.
- */
 export function formatDate(d: Date): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/**
- * Returns the next day of the week based on the given day index.
- * 
- * @param d The date to calculate the next day for.
- * @param dayIndex The index of the day (0 for Sunday, 1 for Monday, etc.).
- * @returns The next day of the week.
- */
-export function getNextDay(d: Date, dayIndex: number): Date {
+function getNextDay(d: Date, dayIndex: number): Date {
     const ret = new Date(d);
     const diff = (dayIndex - ret.getDay() + 7) % 7 || 7;
     ret.setDate(ret.getDate() + diff);
     return ret;
 }
 
-/**
- * Returns the date of tomorrow based on the given date.
- * 
- * @param now The date to calculate tomorrow for.
- * @returns The date of tomorrow.
- */
-export function getTomorrow(now: Date): Date {
+function getTomorrow(now: Date): Date {
     const tomorrow = new Date(now);
     tomorrow.setDate(now.getDate() + 1);
     return tomorrow;
 }
 
-/**
- * Returns the date of next week based on the given date.
- * 
- * @param now The date to calculate next week for.
- * @returns The date of next week.
- */
-export function getNextWeek(now: Date): Date {
+function getNextWeek(now: Date): Date {
     const nextWeek = new Date(now);
     nextWeek.setDate(now.getDate() + 7);
     return nextWeek;
 }
 
-/**
- * Returns the date of this Friday based on the given date.
- * 
- * @param now The date to calculate this Friday for.
- * @returns The date of this Friday.
- */
-export function getThisFriday(now: Date): Date {
+function getThisFriday(now: Date): Date {
     const thisFriday = new Date(now);
     const daysUntilFriday = (5 - thisFriday.getDay() + 7) % 7;
     thisFriday.setDate(thisFriday.getDate() + daysUntilFriday);
     return thisFriday;
 }
 
-/**
- * Returns the date of next Friday based on the given date.
- * 
- * @param now The date to calculate next Friday for.
- * @returns The date of next Friday.
- */
-export function getNextFriday(now: Date): Date {
+function getNextFriday(now: Date): Date {
     return getNextDay(now, 5);
 }
 
-/**
- * Returns the date of the end of the month based on the given date.
- * 
- * @param now The date to calculate the end of the month for.
- * @returns The date of the end of the month.
- */
-export function getEndOfMonth(now: Date): Date {
+function getEndOfMonth(now: Date): Date {
     return new Date(now.getFullYear(), now.getMonth() + 1, 0);
 }
 
@@ -123,7 +80,7 @@ export interface FormattedDatePreset extends DatePreset {
     dateStr: string;
 }
 
-export function getDuePresets(now: Date = new Date()): DatePreset[] {
+function getDuePresets(now: Date = new Date()): DatePreset[] {
     return [
         { label: 'Today', detail: 'Due today', date: new Date(now) },
         { label: 'Tomorrow', detail: 'Due tomorrow', date: getTomorrow(now) },
