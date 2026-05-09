@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { TaskItem } from '../core/task-item';
-import { createFilter } from '../sidebar/filters';
+import { matchesFilter } from '../sidebar/filters';
 
 suite('Filter Test Suite', () => {
     const createMockTask = (tags: string[] = []): TaskItem => {
@@ -13,11 +13,11 @@ suite('Filter Test Suite', () => {
     };
 
     test('TagFilter', () => {
-        const filter = createFilter('tag', ['urgent']);
+        const filter = { kind: 'tag' as const, values: ['urgent'] };
         const taskWithTag = createMockTask(['urgent', 'bug']);
         const taskWithoutTag = createMockTask(['feature']);
 
-        assert.strictEqual(filter.shouldInclude(taskWithTag), true);
-        assert.strictEqual(filter.shouldInclude(taskWithoutTag), false);
+        assert.strictEqual(matchesFilter(taskWithTag, filter), true);
+        assert.strictEqual(matchesFilter(taskWithoutTag, filter), false);
     });
 });

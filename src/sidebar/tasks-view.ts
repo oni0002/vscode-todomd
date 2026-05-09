@@ -4,7 +4,7 @@ import { TodoStore } from '../core/todo-store';
 import { TaskItem } from '../core/task-item';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
-import { Filter, createFilter } from './filters';
+import { Filter, matchesFilter, describeFilter } from './filters';
 import { SortType, Sorter, createSorter } from './sorters';
 import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
 import { AbstractTreeView } from './tree-view-base';
@@ -72,7 +72,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
         const items = names.map(name => ({ label: `$(${icon}) ${name}`, name }));
         const selected = await vscode.window.showQuickPick(items, { canPickMany: true, placeHolder: `Select ${kind}s to filter by` });
         if (selected && selected.length > 0) {
-            this.setFilter(createFilter(kind, selected.map(s => s.name)));
+            this.setFilter({ kind, values: selected.map(s => s.name) });
             this.updateViewDescription();
         }
     }
@@ -125,7 +125,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
 
         const filter = this.getFilter();
         if (filter) {
-            parts.push(filter.describe());
+            parts.push(describeFilter(filter));
         }
         this.treeView.description = parts.join(' | ');
     }
@@ -147,7 +147,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
         if (this.hideCompleted) {tasks = tasks.filter(t => !t.isCompleted);}
         if (this.filter) {
             tasks = this.isFlat
-                ? tasks.filter(t => this.filter!.shouldInclude(t))
+                ? tasks.filter(t => matchesFilter(t, this.filter!))
                 : tasks.filter(t => this.shouldShow(t));
         }
         tasks.sort(this.sorter);
@@ -165,7 +165,7 @@ export class TasksView extends AbstractTreeView<TaskTreeItem> {
      * otherwise filter results would lose their hierarchical context.
      */
     private shouldShow(task: TaskItem): boolean {
-        if (this.filter!.shouldInclude(task)) {return true;}
+        if (matchesFilter(task, this.filter!)) {return true;}
         if (task.children.length > 0) {return task.children.some(c => this.shouldShow(c));}
         return false;
     }
