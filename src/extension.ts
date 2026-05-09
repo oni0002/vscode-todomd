@@ -24,6 +24,8 @@ export function activate(context: vscode.ExtensionContext) {
     new MetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
     new MetadataView(context, todoStore, configStore, METADATA_TYPES.project);
     new MetadataView(context, todoStore, configStore, METADATA_TYPES.context);
+
+    todoStore.refresh();
 }
 
 export function deactivate() { }

@@ -2,24 +2,24 @@ import * as vscode from 'vscode';
 import { Config } from './config';
 import { TodoStore } from './todo-store';
 import { isTodoFilePath } from '../shared/file-matcher';
+import { debounce } from '../shared/debounce';
 
 export function setupFileWatcher(context: vscode.ExtensionContext, config: Config, todo: TodoStore) {
     const watcher = new FileWatcher();
     context.subscriptions.push(watcher);
     watcher.watch(config.todoFile);
 
-    // Register event listeners
+    const debouncedRefresh = debounce(() => { todo.refresh(); }, 200);
+
     context.subscriptions.push(
         config.onDidChangeConfig(() => {
             watcher.watch(config.todoFile);
-            todo.refresh();
+            debouncedRefresh();
         }),
-        watcher.onDidChange(() => {
-            todo.refresh();
-        }),
+        watcher.onDidChange(debouncedRefresh),
         vscode.workspace.onDidChangeTextDocument(event => {
             if (isTodoFilePath(event.document.fileName, config.todoFile)) {
-                todo.refresh();
+                debouncedRefresh();
             }
         })
     );

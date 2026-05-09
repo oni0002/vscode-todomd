@@ -5,7 +5,6 @@ import { Config } from './config';
 import { TodoParser } from './parser';
 import { MetadataKind } from './metadata-types';
 import { isTodoFilePath } from '../shared/file-matcher';
-import { debounce } from '../shared/debounce';
 
 export interface UniqueMetadata {
     contexts: string[];
@@ -27,7 +26,6 @@ export class TodoStore implements vscode.Disposable {
 
     constructor(config: Config) {
         this._config = config;
-        this._doRefresh();
     }
 
     public get tasks(): TaskItem[] {
@@ -38,13 +36,11 @@ export class TodoStore implements vscode.Disposable {
         return this._config;
     }
 
-    public readonly refresh = debounce(() => this._doRefresh(), 200);
-
     public dispose(): void {
         this._onDidChangeTasks.dispose();
     }
 
-    private async _doRefresh(): Promise<void> {
+    public async refresh(): Promise<void> {
         if (!vscode.workspace.workspaceFolders) {
             this._tasks = [];
             this._onDidChangeTasks.fire();
