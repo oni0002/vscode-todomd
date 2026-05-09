@@ -1,11 +1,7 @@
 import * as vscode from 'vscode';
 import { TASK_LINE_PATTERN } from '../shared/constants';
 
-/**
- * Registers event listeners for editor events.
- * @param context The extension context.
- */
-export function setupEditorEvents(context: vscode.ExtensionContext) {
+export function setupContextKeys(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.window.onDidChangeTextEditorSelection(e => updateContextKey(e.textEditor)),
         vscode.window.onDidChangeActiveTextEditor(e => updateContextKey(e))
@@ -14,10 +10,6 @@ export function setupEditorEvents(context: vscode.ExtensionContext) {
     updateContextKey(vscode.window.activeTextEditor);
 }
 
-/**
- * Updates the 'todomd.isTaskLine' context key based on the current selection.
- * @param editor The editor to update the context key for.
- */
 function updateContextKey(editor: vscode.TextEditor | undefined) {
     if (!editor || editor.document.languageId !== 'markdown') {
         vscode.commands.executeCommand('setContext', 'todomd.isTaskLine', false);

@@ -4,7 +4,7 @@ import { TodoStore } from './core/todo-store';
 import { setupDecorator } from './editor/decorator';
 import { setupCompletion } from './editor/completion';
 import { setupEditorCommands } from './editor/commands';
-import { setupEditorEvents } from './editor/events';
+import { setupContextKeys } from './editor/context-keys';
 import { setupFileWatcher } from './core/watcher';
 import { setupTasksView } from './sidebar/tasks-view';
 import { setupMetadataView } from './sidebar/metadata-view';
@@ -15,7 +15,7 @@ export function activate(context: vscode.ExtensionContext) {
     const todoStore = new TodoStore(configStore);
     context.subscriptions.push(configStore, todoStore);
 
-    setupEditorEvents(context);
+    setupContextKeys(context);
     setupEditorCommands(context, todoStore, configStore);
     setupDecorator(context, configStore);
     setupCompletion(context, todoStore, configStore);
