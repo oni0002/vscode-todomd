@@ -62,13 +62,24 @@ export class TodoStore implements vscode.Disposable {
                 fileContent = new TextDecoder().decode(bytes);
             }
 
-            const tabSize = vscode.workspace.getConfiguration('editor').get<number>('tabSize', 4);
-            this._tasks = parse(fileContent, tabSize, this._config);
+            this._tasks = parse(fileContent, this.resolveTabSize(openDoc, todoUri), this._config);
             this._onDidChangeTasks.fire();
         } catch {
             this._tasks = [];
             this._onDidChangeTasks.fire();
         }
+    }
+
+    private resolveTabSize(openDoc: vscode.TextDocument | undefined, todoUri: vscode.Uri): number {
+        if (openDoc) {
+            const visibleEditor = vscode.window.visibleTextEditors.find(e => e.document === openDoc);
+            if (visibleEditor && typeof visibleEditor.options.tabSize === 'number') {
+                return visibleEditor.options.tabSize;
+            }
+        }
+        return vscode.workspace
+            .getConfiguration('editor', openDoc?.uri ?? todoUri)
+            .get<number>('tabSize', 4);
     }
 
     /** Returns sorted unique names for the given metadata kind. */
