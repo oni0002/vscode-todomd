@@ -1,0 +1,208 @@
+import * as vscode from 'vscode';
+import { TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN, DUE_VALUE_PATTERN, REMOVE_DUE_PATTERN, DUE_KEY } from '../shared/constants';
+import { formatDate } from '../shared/date-utils';
+import { getToggledText, updatePriority, getIndentLevel } from '../shared/text-utils';
+
+export interface BlockLine {
+    text: string;
+    lineIndex: number;
+}
+
+export interface LineEdit {
+    index: number;
+    newText: string;
+}
+
+export async function applyBlockEdit(
+    editor: vscode.TextEditor,
+    handler: (lines: BlockLine[]) => LineEdit[]
+): Promise<void> {
+    const selection = editor.selection;
+    const doc = editor.document;
+    const allEdits: { range: vscode.Range, newText: string }[] = [];
+
+    for (let i = selection.start.line; i <= selection.end.line; i++) {
+        const lineText = doc.lineAt(i).text;
+        if (!TASK_LINE_PATTERN.test(lineText)) { continue; }
+
+        const block = getTaskMetadataBlock(doc, i);
+        const lineEdits = handler(block);
+
+        for (const edit of lineEdits) {
+            const targetLineIndex = block[edit.index].lineIndex;
+            const range = doc.lineAt(targetLineIndex).range;
+            allEdits.push({ range, newText: edit.newText });
+        }
+    }
+
+    await applyEdits(editor, allEdits);
+}
+
+export async function applyEdits(
+    editor: vscode.TextEditor,
+    edits: { range: vscode.Range, newText: string }[]
+): Promise<void> {
+    if (edits.length === 0) { return; }
+    await editor.edit(editBuilder => {
+        edits.forEach(e => editBuilder.replace(e.range, e.newText));
+    });
+}
+
+export function getTaskMetadataBlock(doc: vscode.TextDocument, startLine: number): BlockLine[] {
+    const lines: BlockLine[] = [];
+    const rootLine = doc.lineAt(startLine);
+    lines.push({ text: rootLine.text, lineIndex: startLine });
+
+    const tabSize = vscode.workspace.getConfiguration('editor', doc.uri).get<number>('tabSize', 4);
+    const rootIndent = getIndentLevel(rootLine.text, tabSize);
+
+    for (let i = startLine + 1; i < doc.lineCount; i++) {
+        const line = doc.lineAt(i);
+        const text = line.text;
+
+        if (text.trim() === '') { break; }
+
+        const indent = getIndentLevel(text, tabSize);
+        if (indent <= rootIndent) { break; }
+        if (TASK_LINE_PATTERN.test(text)) { break; }
+
+        lines.push({ text, lineIndex: i });
+    }
+    return lines;
+}
+
+export async function toggleTask(
+    editor: vscode.TextEditor,
+    targetLine?: number,
+    recordCompletionDate = true
+): Promise<void> {
+    if (targetLine !== undefined) {
+        await toggleSingleLine(editor, targetLine, recordCompletionDate);
+        return;
+    }
+
+    const selection = editor.selection;
+    if (selection.isEmpty) {
+        await toggleSingleLine(editor, selection.active.line, recordCompletionDate);
+        return;
+    }
+
+    await toggleSelection(editor, recordCompletionDate);
+}
+
+async function toggleSelection(editor: vscode.TextEditor, recordCompletionDate: boolean): Promise<void> {
+    const { start, end } = editor.selection;
+    const doc = editor.document;
+    const linesToToggle: number[] = [];
+    let hasIncomplete = false;
+
+    for (let i = start.line; i <= end.line; i++) {
+        const lineText = doc.lineAt(i).text;
+        if (TASK_LINE_PATTERN.test(lineText)) {
+            linesToToggle.push(i);
+            if (!COMPLETED_TASK_PATTERN.test(lineText)) { hasIncomplete = true; }
+        }
+    }
+    if (linesToToggle.length === 0) { return; }
+
+    const shouldComplete = hasIncomplete;
+    const edits: { range: vscode.Range, newText: string }[] = [];
+
+    for (const lineIndex of linesToToggle) {
+        const line = doc.lineAt(lineIndex);
+        const isCurrentlyCompleted = COMPLETED_TASK_PATTERN.test(line.text);
+        let newText: string | undefined;
+
+        if (shouldComplete && !isCurrentlyCompleted) { newText = getToggledText(line.text, true, recordCompletionDate); }
+        else if (!shouldComplete && isCurrentlyCompleted) { newText = getToggledText(line.text, false); }
+
+        if (newText !== undefined) { edits.push({ range: line.range, newText }); }
+    }
+
+    await applyEdits(editor, edits);
+}
+
+export async function closeTask(editor: vscode.TextEditor, targetLine: number, recordCompletionDate = true): Promise<void> {
+    const line = editor.document.lineAt(targetLine);
+    if (!TASK_LINE_PATTERN.test(line.text) || COMPLETED_TASK_PATTERN.test(line.text)) { return; }
+    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, true, recordCompletionDate) }]);
+}
+
+export async function openTask(editor: vscode.TextEditor, targetLine: number): Promise<void> {
+    const line = editor.document.lineAt(targetLine);
+    if (!TASK_LINE_PATTERN.test(line.text) || !COMPLETED_TASK_PATTERN.test(line.text)) { return; }
+    await applyEdits(editor, [{ range: line.range, newText: getToggledText(line.text, false) }]);
+}
+
+function toggleSingleLine(editor: vscode.TextEditor, lineIndex: number, recordCompletionDate = true): Promise<void> {
+    const lineText = editor.document.lineAt(lineIndex).text;
+    if (COMPLETED_TASK_PATTERN.test(lineText)) {
+        return openTask(editor, lineIndex);
+    }
+    return closeTask(editor, lineIndex, recordCompletionDate);
+}
+
+export async function setPriority(editor: vscode.TextEditor, priority: string): Promise<void> {
+    const letter = priority ? priority.replace(/[()]/g, '') : undefined;
+    await modifyTask(editor, (text) => updatePriority(text, letter));
+}
+
+export async function setDueDate(editor: vscode.TextEditor, date: string): Promise<void> {
+    await applyBlockEdit(editor, (lines) => {
+        let foundIndex = -1;
+        for (let i = 0; i < lines.length; i++) {
+            if (DUE_VALUE_PATTERN.test(lines[i].text)) {
+                foundIndex = i;
+                break;
+            }
+        }
+
+        if (foundIndex !== -1) {
+            const line = lines[foundIndex];
+            let newText = line.text;
+            if (!date) {
+                newText = newText.replace(REMOVE_DUE_PATTERN, '');
+            } else {
+                newText = newText.replace(DUE_VALUE_PATTERN, `${DUE_KEY}:${date}`);
+            }
+            return newText !== line.text ? [{ index: foundIndex, newText }] : [];
+        }
+        if (date) {
+            const main = lines[0];
+            return [{ index: 0, newText: `${main.text} ${DUE_KEY}:${date}` }];
+        }
+        return [];
+    });
+}
+
+export async function addMetadata(editor: vscode.TextEditor, prefix: string, value: string): Promise<void> {
+    await applyBlockEdit(editor, (lines) => {
+        const escaped = (prefix + value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
+        if (lines.some(l => regex.test(l.text))) { return []; }
+
+        const main = lines[0];
+        return [{ index: 0, newText: `${main.text} ${prefix}${value}` }];
+    });
+}
+
+export function getTaskDate(editor: vscode.TextEditor): { current: string | undefined, today: string } {
+    const lineText = editor.document.lineAt(editor.selection.active.line).text;
+    const dueMatch = lineText.match(new RegExp(`${DUE_KEY}:(\\d{4}-\\d{2}-\\d{2})`));
+    return { current: dueMatch ? dueMatch[1] : undefined, today: formatDate(new Date()) };
+}
+
+async function modifyTask(editor: vscode.TextEditor, callback: (text: string) => string): Promise<void> {
+    const selection = editor.selection;
+    const edits: { range: vscode.Range, newText: string }[] = [];
+
+    for (let i = selection.start.line; i <= selection.end.line; i++) {
+        const line = editor.document.lineAt(i);
+        if (TASK_LINE_PATTERN.test(line.text)) {
+            const newText = callback(line.text);
+            if (newText !== line.text) { edits.push({ range: line.range, newText }); }
+        }
+    }
+
+    await applyEdits(editor, edits);
+}

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { ConfigStore } from '../core/config';
 import { TodoStore } from '../core/todo-store';
-import { closeTask, openTask } from '../core/todo-service';
+import { closeTask, openTask } from '../editor/task-edit';
 import { TaskTreeItem } from './task-tree-item';
 import { isTodoFilePath, resolveTodoPath } from '../shared/file-matcher';
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { setPriority, setDueDate, addMetadata, getTaskDate, toggleTask as toggleTaskFn } from '../core/todo-service';
+import { setPriority, setDueDate, addMetadata, getTaskDate, toggleTask as toggleTaskFn } from './task-edit';
 import { TodoStore } from '../core/todo-store';
 import { ConfigStore } from '../core/config';
 import { getFormattedDuePresets } from '../shared/date-utils';

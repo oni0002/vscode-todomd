@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { TodoStore } from '../core/todo-store';
 import { TaskItem } from '../core/task-item';
-import { renameMetadata } from '../core/todo-service';
+import { renameMetadata } from '../editor/rename';
 import { ConfigStore } from '../core/config';
 import { MetadataTypeDef } from '../core/metadata-types';
 import { resolveTodoPath } from '../shared/file-matcher';
