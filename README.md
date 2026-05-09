@@ -59,6 +59,7 @@ The extension adds a sidebar with some views:
   Overdue tasks are marked with a warning icon.
   The view toolbar provides:
 
+- Add a new task (also available via command palette: **Todo.md: Add Task**)
 - Sort by priority or due date
 - Filter by tag, project, or context
 

@@ -95,6 +95,8 @@ async function addTask(config: Config) {
     const separator = existing.endsWith('\n') ? '' : '\n';
     const newContent = `${existing}${separator}- [ ] ${title}\n`;
     await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(newContent));
+    const action = await vscode.window.showInformationMessage(`Task added: ${title}`, 'Open');
+    if (action === 'Open') { await vscode.window.showTextDocument(uri); }
 }
 
 async function createTodoFile(config: Config) {
