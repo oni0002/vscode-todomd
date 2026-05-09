@@ -40,3 +40,11 @@ export class TaskItem {
         return getRelativeDate(this.due);
     }
 }
+
+/** Depth-first traversal of a task tree. */
+export function walkTasks(tasks: TaskItem[], callback: (task: TaskItem) => void): void {
+    for (const task of tasks) {
+        callback(task);
+        walkTasks(task.children, callback);
+    }
+}

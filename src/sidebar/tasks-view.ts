@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Config } from '../core/config';
 import { TodoStore } from '../core/todo-store';
-import { TaskItem } from '../core/task-item';
+import { TaskItem, walkTasks } from '../core/task-item';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
 import { Filter, matchesFilter, describeFilter } from './filters';
@@ -176,18 +176,12 @@ export class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
 
 function countIncomplete(tasks: TaskItem[]): number {
     let count = 0;
-    for (const task of tasks) {
-        if (!task.isCompleted) { count++; }
-        count += countIncomplete(task.children);
-    }
+    walkTasks(tasks, t => { if (!t.isCompleted) { count++; } });
     return count;
 }
 
 function flattenTasks(tasks: TaskItem[]): TaskItem[] {
     const result: TaskItem[] = [];
-    for (const task of tasks) {
-        result.push(task);
-        if (task.children.length > 0) { result.push(...flattenTasks(task.children)); }
-    }
+    walkTasks(tasks, t => result.push(t));
     return result;
 }

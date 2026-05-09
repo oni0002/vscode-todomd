@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { TaskItem } from './task-item';
+import { TaskItem, walkTasks } from './task-item';
 import { Config } from './config';
 import { parse } from './parser';
 import { MetadataKind, METADATA_TYPES } from './metadata-types';
@@ -80,7 +80,7 @@ export class TodoStore implements vscode.Disposable {
     public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
         const { field } = METADATA_TYPES[kind];
         const results: TaskItem[] = [];
-        this.traverseAll(this._tasks, t => {
+        walkTasks(this._tasks, t => {
             if (t[field].includes(name)) { results.push(t); }
         });
         return results;
@@ -92,7 +92,7 @@ export class TodoStore implements vscode.Disposable {
         const projects = new Set<string>();
         const tags = new Set<string>();
 
-        this.traverseAll(this._tasks, t => {
+        walkTasks(this._tasks, t => {
             t.contexts.forEach(c => contexts.add(c));
             t.projects.forEach(p => projects.add(p));
             t.tags.forEach(tag => tags.add(tag));
@@ -103,12 +103,5 @@ export class TodoStore implements vscode.Disposable {
             projects: Array.from(projects).sort(),
             tags: Array.from(tags).sort()
         };
-    }
-
-    private traverseAll(tasks: TaskItem[], callback: (task: TaskItem) => void): void {
-        for (const task of tasks) {
-            callback(task);
-            this.traverseAll(task.children, callback);
-        }
     }
 }
