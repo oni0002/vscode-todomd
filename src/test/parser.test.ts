@@ -43,6 +43,15 @@ suite('Parser Test Suite', () => {
         assert.strictEqual(t.due, '2024-01-01');
     });
 
+    test('Parse metadata with Japanese values', () => {
+        const input = '- [ ] タスク +プロジェクト @コンテキスト #タグ due:2024-01-01';
+        const tasks = parse(input, 4, mockConfig);
+        const t = tasks[0];
+        assert.deepStrictEqual(t.projects, ['プロジェクト']);
+        assert.deepStrictEqual(t.contexts, ['コンテキスト']);
+        assert.deepStrictEqual(t.tags, ['タグ']);
+    });
+
     test('URL schemes are not parsed as metadata', () => {
         const config = { todoFile: 'TODO.md', metadataKeys: ['https', 'http'] } as unknown as Config;
         const input = '- [ ] Read https://example.com and http://foo.bar/baz due:2024-01-01';
