@@ -12,7 +12,7 @@
 - Group tasks by Markdown heading (`todomd.groupByHeading`)
 - Search supports `#tag`, `+project` and `@context` (prefix match)
 - Priority shown as a pill; tags/projects/contexts and notes moved to the hover; nested tasks start collapsed
-- Limit completion and shortcuts to the todo file; remove generic snippets
+- Limit completion and shortcuts to the todo file; remove the snippets
 - Date presets reduced to Today / Tomorrow / Next Week
 - Fix: `overdue:` was matched as `due:`; `#123` is no longer a tag; custom metadata values may contain `:`
 

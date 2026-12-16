@@ -27,12 +27,6 @@
     "onLanguage:markdown"
   ],
   "contributes": {
-    "snippets": [
-      {
-        "language": "markdown",
-        "path": "./snippets/todo.json"
-      }
-    ],
     "commands": [
       {
         "command": "todomd.addTask",
