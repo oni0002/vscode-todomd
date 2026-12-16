@@ -4,176 +4,67 @@ import { TodoStore } from '../core/todo-store';
 import { TaskItem, walkTasks } from '../core/task-item';
 import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
-import { Filter, matchesFilter, describeFilter } from './filters';
-import { SortType, Sorter, createSorter } from './sorters';
-import { MetadataKind, METADATA_TYPES } from '../core/metadata-types';
+import { isFilterActive } from './filters';
+import { ViewState } from './view-state';
+import { VisibleNode, visibleTree } from './visible-tree';
 import { wireTreeView } from './tree-view-helpers';
-import { registerCommand } from '../shared/command-utils';
 
-export function setupTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore): void {
-    new TasksView(context, config, store);
+export function setupTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore, state: ViewState): void {
+    new TasksView(context, config, store, state);
 }
 
 class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
     private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | undefined | null | void>();
     public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
-    public refresh(): void { this._onDidChangeTreeData.fire(); }
 
     private treeView: vscode.TreeView<TaskTreeItem>;
 
-    private _sortType: SortType | undefined;
-    private isFlat = false;
-    private hideCompleted = false;
-    private sorter: Sorter = createSorter(undefined);
-    private filter: Filter | undefined;
-
     constructor(
-        private context: vscode.ExtensionContext,
+        context: vscode.ExtensionContext,
         private config: Config,
         private store: TodoStore,
+        private state: ViewState,
     ) {
         this.treeView = vscode.window.createTreeView('todomd.treeView', {
             treeDataProvider: this,
             manageCheckboxStateManually: true
         });
-        wireTreeView(context, this.treeView, store, config, () => {
-            this.updateBadge();
-            this.refresh();
-        });
-        this.updateBadge();
-        this.registerCommands();
+        wireTreeView(context, this.treeView, store, config, () => this.refreshAll());
+        context.subscriptions.push(state.onDidChange(() => this.refreshAll()), config.onDidChangeConfig(() => this.refreshAll()));
+        this.refreshAll();
     }
 
-    private updateBadge() {
+    private refreshAll() {
         const count = countIncomplete(this.store.tasks);
-        this.treeView.badge = count > 0
+        // 非表示のビューのバッジもアクティビティバーに合算されるため、表示中の方式でだけ出す
+        this.treeView.badge = count > 0 && this.config.sidebarStyle !== 'webview'
             ? { value: count, tooltip: `${count} incomplete task${count === 1 ? '' : 's'}` }
             : undefined;
+        this.treeView.description = this.state.describe();
+        // 絞り込みで0件になったときに空のツリーだけが残らないよう案内を出す
+        this.treeView.message = isFilterActive(this.state.filter) && this.visible().length === 0
+            ? 'No tasks match the current filter.'
+            : undefined;
+        this._onDidChangeTreeData.fire();
     }
 
-    public get sortType(): SortType | undefined { return this._sortType; }
-
-    private registerCommands() {
-        this.context.subscriptions.push(
-            registerCommand('todomd.view.toggleFlat', 'Failed to toggle flat view', () => this.toggleFlat()),
-            registerCommand('todomd.view.toggleTree', 'Failed to toggle tree view', () => this.toggleFlat()),
-            registerCommand('todomd.view.sort.none', 'Failed to clear sort', () => this.toggleSort(undefined)),
-            registerCommand('todomd.view.sort.priority', 'Failed to sort by priority', () => this.toggleSort('Priority')),
-            registerCommand('todomd.view.sort.dueDate', 'Failed to sort by due date', () => this.toggleSort('DueDate')),
-            registerCommand('todomd.view.filter.tag', 'Failed to filter by tag', () => this.promptFilter('tag')),
-            registerCommand('todomd.view.filter.project', 'Failed to filter by project', () => this.promptFilter('project')),
-            registerCommand('todomd.view.filter.context', 'Failed to filter by context', () => this.promptFilter('context')),
-            registerCommand('todomd.view.filter.clear', 'Failed to clear filter', () => {
-                this.clearFilter();
-                this.updateViewDescription();
-            }),
-            registerCommand('todomd.view.hideCompleted', 'Failed to hide completed', () => this.toggleHideCompleted()),
-            registerCommand('todomd.view.showCompleted', 'Failed to show completed', () => this.toggleHideCompleted()),
-        );
-    }
-
-    private async promptFilter(kind: MetadataKind) {
-        const names = this.store.getMetadataNames(kind);
-        if (names.length === 0) {
-            vscode.window.showInformationMessage(`No ${kind}s found in the current todo file.`);
-            return;
-        }
-        const icon = METADATA_TYPES[kind].icon;
-        const items = names.map(name => ({ label: `$(${icon}) ${name}`, name }));
-        const selected = await vscode.window.showQuickPick(items, { canPickMany: true, placeHolder: `Select ${kind}s to filter by` });
-        if (selected && selected.length > 0) {
-            this.setFilter({ kind, values: selected.map(s => s.name) });
-            this.updateViewDescription();
-        }
-    }
-
-    public toggleHideCompleted() {
-        this.hideCompleted = !this.hideCompleted;
-        vscode.commands.executeCommand('setContext', 'todomd.hideCompleted', this.hideCompleted);
-        this.updateViewDescription();
-        this.refresh();
-    }
-
-    public toggleFlat() {
-        this.isFlat = !this.isFlat;
-        vscode.commands.executeCommand('setContext', 'todomd.isFlat', this.isFlat);
-        this.updateViewDescription();
-        this.refresh();
-    }
-
-    public toggleSort(type: SortType | undefined) {
-        const newType = (this._sortType === type && type !== undefined) ? undefined : type;
-        this._sortType = newType;
-        this.sorter = createSorter(newType);
-        this.refresh();
-        this.updateViewDescription();
-    }
-
-    public setFilter(filter: Filter) {
-        this.filter = filter;
-        this.refresh();
-    }
-
-    public clearFilter() {
-        this.filter = undefined;
-        this.refresh();
-    }
-
-    public getFilter(): Filter | undefined {
-        return this.filter;
-    }
-
-    public updateViewDescription() {
-        const parts: string[] = [];
-        if (this.isFlat) { parts.push('Flat'); }
-        if (this.hideCompleted) { parts.push('Active only'); }
-        if (this._sortType) { parts.push(`Sort: ${this._sortType}`); }
-
-        const filter = this.getFilter();
-        if (filter) {
-            parts.push(describeFilter(filter));
-        }
-        this.treeView.description = parts.join(' | ');
+    private visible(): VisibleNode[] {
+        return visibleTree(this.store.tasks, {
+            filter: this.state.filter,
+            hideCompleted: this.state.hideCompleted,
+            flat: this.state.flat,
+            sorter: this.state.sorter,
+        });
     }
 
     getTreeItem(element: TaskTreeItem): vscode.TreeItem { return element; }
 
-    getChildren(element?: TaskTreeItem): Thenable<TaskTreeItem[]> {
+    getChildren(element?: TaskTreeItem): TaskTreeItem[] {
         const todoPath = resolveTodoPath(this.config.todoFile);
-        if (!todoPath) { return Promise.resolve([]); }
-
-        let tasks: TaskItem[];
-        if (this.isFlat) {
-            if (element) { return Promise.resolve([]); }
-            tasks = flattenTasks(this.store.tasks);
-        } else {
-            tasks = element ? [...element.task.children] : [...this.store.tasks];
-        }
-
-        if (this.hideCompleted) { tasks = tasks.filter(t => !t.isCompleted); }
-        if (this.filter) {
-            tasks = this.isFlat
-                ? tasks.filter(t => matchesFilter(t, this.filter!))
-                : tasks.filter(t => this.shouldShow(t));
-        }
-        tasks.sort(this.sorter);
-
-        const items = tasks.map(task => {
-            const item = new TaskTreeItem(task, todoPath, this.config);
-            if (this.isFlat) { item.collapsibleState = vscode.TreeItemCollapsibleState.None; }
-            return item;
-        });
-        return Promise.resolve(items);
-    }
-
-    /**
-     * In tree mode, a parent must remain visible if any descendant matches —
-     * otherwise filter results would lose their hierarchical context.
-     */
-    private shouldShow(task: TaskItem): boolean {
-        if (matchesFilter(task, this.filter!)) { return true; }
-        if (task.children.length > 0) { return task.children.some(c => this.shouldShow(c)); }
-        return false;
+        if (!todoPath) { return []; }
+        const nodes = element ? element.node.children : this.visible();
+        const filterActive = isFilterActive(this.state.filter);
+        return nodes.map(node => new TaskTreeItem(node, todoPath, this.config, filterActive));
     }
 }
 
@@ -181,10 +72,4 @@ function countIncomplete(tasks: TaskItem[]): number {
     let count = 0;
     walkTasks(tasks, t => { if (!t.isCompleted) { count++; } });
     return count;
-}
-
-function flattenTasks(tasks: TaskItem[]): TaskItem[] {
-    const result: TaskItem[] = [];
-    walkTasks(tasks, t => result.push(t));
-    return result;
 }

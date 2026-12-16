@@ -54,10 +54,9 @@ async function pickAndSetDueDate(config: Config) {
         ...presets.map(p => ({
             label: `$(calendar) ${p.label}`,
             description: p.dateStr,
-            detail: p.detail,
         })),
-        { label: '$(close) Remove Due Date', description: '', detail: 'Clear due date' },
-        { label: '$(pencil) Custom', description: '', detail: 'Enter manually' }
+        { label: '$(pencil) Custom' },
+        { label: '$(close) Remove' },
     ];
     const selected = await vscode.window.showQuickPick(items, { placeHolder: 'Select Due Date' });
     if (!selected) { return; }

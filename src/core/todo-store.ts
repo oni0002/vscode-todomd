@@ -19,6 +19,8 @@ export interface UniqueMetadata {
 export class TodoStore implements vscode.Disposable {
     private _tasks: TaskItem[] = [];
     private _config: Config;
+    /** todoファイルが読めたか(Webview版が空状態を出し分けるのに使う) */
+    public fileExists = false;
 
     private _onDidChangeTasks = new vscode.EventEmitter<void>();
     /** Event fired when the tasks list is updated. */
@@ -44,6 +46,7 @@ export class TodoStore implements vscode.Disposable {
         if (!vscode.workspace.workspaceFolders) {
             this._tasks = [];
             vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', false);
+            this.fileExists = false;
             this._onDidChangeTasks.fire();
             return;
         }
@@ -65,10 +68,12 @@ export class TodoStore implements vscode.Disposable {
 
             this._tasks = parse(fileContent, this.resolveTabSize(openDoc, todoUri), this._config);
             vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', true);
+            this.fileExists = true;
             this._onDidChangeTasks.fire();
         } catch {
             this._tasks = [];
             vscode.commands.executeCommand('setContext', 'todomd.todoFileExists', false);
+            this.fileExists = false;
             this._onDidChangeTasks.fire();
         }
     }
@@ -88,16 +93,6 @@ export class TodoStore implements vscode.Disposable {
     /** Returns sorted unique names for the given metadata kind. */
     public getMetadataNames(kind: MetadataKind): string[] {
         return this.getUniqueMetadata()[METADATA_TYPES[kind].field];
-    }
-
-    /** Returns a flat list of tasks containing the given metadata value. */
-    public getTasksByMetadata(kind: MetadataKind, name: string): TaskItem[] {
-        const { field } = METADATA_TYPES[kind];
-        const results: TaskItem[] = [];
-        walkTasks(this._tasks, t => {
-            if (t[field].includes(name)) { results.push(t); }
-        });
-        return results;
     }
 
     /** Returns sorted unique names for all metadata kinds. */

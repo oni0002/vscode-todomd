@@ -1,23 +1,35 @@
 import * as vscode from 'vscode';
 import { TaskItem } from '../core/task-item';
+import { VisibleNode } from './visible-tree';
 import { Config } from '../core/config';
-import { isOverdue, getRelativeDate } from '../shared/date-utils';
+import { describeDate } from '../shared/date-utils';
+
+export const OPEN_COMMAND = 'todomd.task.open';
+export const TOGGLE_COMMAND = 'todomd.task.toggle';
+
+/** ホバーのMarkdownで許可されるstyleは color と background-color のみ(この順・この書式)なので、その形で組み立てる */
+function pill(text: string, color: string, background: string): string {
+    return `<span style="color:${color};background-color:${background};">&nbsp;${text}&nbsp;</span>`;
+}
 
 /**
  * Represents a node in the Todo List TreeView.
  */
 export class TaskTreeItem extends vscode.TreeItem {
+    public readonly task: TaskItem;
+
     constructor(
-        /** The underlying task item. */
-        public readonly task: TaskItem,
+        public readonly node: VisibleNode,
         private readonly todoPath: string,
-        private readonly config: Config
+        private readonly config: Config,
+        filterActive = false,
     ) {
-        // If the task has children, it should be expanded
-        const collapsibleState = task.children.length > 0
-            ? vscode.TreeItemCollapsibleState.Expanded
+        const task = node.task;
+        const collapsibleState = node.children.length > 0
+            ? (filterActive ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed)
             : vscode.TreeItemCollapsibleState.None;
         super(task.label, collapsibleState);
+        this.task = task;
         this.tooltip = this.getTooltip();
         this.description = this.getDescription();
         this.command = {
@@ -28,42 +40,52 @@ export class TaskTreeItem extends vscode.TreeItem {
         this.checkboxState = task.isCompleted
             ? vscode.TreeItemCheckboxState.Checked
             : vscode.TreeItemCheckboxState.Unchecked;
-        if (!task.isCompleted && task.due && isOverdue(task.due)) {
-            this.iconPath = new vscode.ThemeIcon('warning', new vscode.ThemeColor('todomd.overdue'));
-        }
     }
 
-    private getTooltip(): string {
+    private getTooltip(): vscode.MarkdownString {
         const { task } = this;
-        const parts: string[] = [];
+        const md = new vscode.MarkdownString(undefined, true);
+        md.supportHtml = true;
+        // 本文由来のcommand:リンクが他のコマンドを呼べないよう、許可するコマンドを絞る
+        md.isTrusted = { enabledCommands: [OPEN_COMMAND, TOGGLE_COMMAND] };
 
-        if (task.priority) {parts.push(`Priority: ${task.priority}`);}
-        if (task.projects.length > 0) {parts.push(`Projects: ${task.projects.join(', ')}`);}
-        if (task.contexts.length > 0) {parts.push(`Contexts: ${task.contexts.join(', ')}`);}
-        if (task.tags.length > 0) {parts.push(`Tags: ${task.tags.join(', ')}`);}
-        if (task.due) {parts.push(`Due: ${task.due}`);}
-        if (task.completedAt) {parts.push(`Completed: ${task.completedAt}`);}
-
-        const metaEntries = Object.entries(task.metadata);
-        if (metaEntries.length > 0) {
-            const metaStr = metaEntries.map(([k, v]) => `${k}:${v}`).join(', ');
-            parts.push(`Metadata: ${metaStr}`);
+        md.appendMarkdown('**').appendText(task.label).appendMarkdown('**');
+        if (task.priority) {
+            const colored = 'ABC'.includes(task.priority);
+            md.appendMarkdown(` &nbsp;${pill(task.priority, colored ? 'var(--vscode-editor-background)' : 'var(--vscode-badge-foreground)',
+                colored ? `var(--vscode-todomd-priority${task.priority})` : 'var(--vscode-badge-background)')}`);
         }
 
-        return parts.length > 0 ? `${task.label}\n---\n${parts.join('\n')}` : `${task.label}`;
+        const pills = [...task.projects.map(p => `+${p}`), ...task.contexts.map(c => `@${c}`), ...task.tags.map(t => `#${t}`)]
+            .map(text => pill(text, 'var(--vscode-badge-foreground)', 'var(--vscode-badge-background)'));
+        if (pills.length > 0) { md.appendMarkdown(`\n\n${pills.join(' ')}`); }
+
+        const lines: [string, string][] = [];
+        if (task.due) { lines.push(['calendar', task.due]); }
+        if (task.completedAt) { lines.push(['check', task.completedAt]); }
+        for (const [k, v] of Object.entries(task.metadata)) { lines.push(['symbol-key', `${k}: ${v}`]); }
+        if (lines.length > 0) {
+            md.appendMarkdown('\n\n');
+            lines.forEach(([icon, text]) => md.appendMarkdown(`$(${icon}) `).appendText(text).appendMarkdown('  \n'));
+        }
+        if (task.notes.length > 0) {
+            md.appendMarkdown('\n\n---\n\n');
+            task.notes.forEach(n => md.appendMarkdown(`${n}  \n`));
+        }
+
+        const link = (command: string, args: unknown[]) => `command:${command}?${encodeURIComponent(JSON.stringify(args))}`;
+        md.appendMarkdown('\n\n---\n\n');
+        md.appendMarkdown(`[$(go-to-file) Open](${link(OPEN_COMMAND, [task.lineIndex])})`);
+        md.appendMarkdown(' &nbsp;|&nbsp; ');
+        md.appendMarkdown(task.isCompleted
+            ? `[$(circle-large-outline) Reopen](${link(TOGGLE_COMMAND, [task.lineIndex, false])})`
+            : `[$(check) Complete](${link(TOGGLE_COMMAND, [task.lineIndex, true])})`);
+        return md;
     }
 
     private getDescription(): string {
-        if (this.task.isCompleted || !this.task.due) {
-            return '';
-        }
-
-        if (this.config.dateDisplayFormat === 'iso') {
-            return this.task.due;
-        }
-        if (this.config.dateDisplayFormat === 'relative') {
-            return getRelativeDate(this.task.due);
-        }
-        return '';
+        const date = this.task.isCompleted ? this.task.completedAt : this.task.due;
+        const dateText = date ? describeDate(date, this.task.isCompleted, this.config.dateDisplayFormat === 'iso') : '';
+        return [this.task.priority, dateText].filter(Boolean).join(' · ');
     }
 }

@@ -2,6 +2,9 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { Config } from '../core/config';
 import { escapeRegExp } from '../shared/text-utils';
+import { TodoStore } from '../core/todo-store';
+import { METADATA_TYPES } from '../core/metadata-types';
+import { registerCommand } from '../shared/command-utils';
 
 export async function renameMetadata(
     config: Config,
@@ -31,4 +34,23 @@ export async function renameMetadata(
     }
 
     return vscode.workspace.applyEdit(edit);
+}
+
+export function setupRenameCommands(context: vscode.ExtensionContext, store: TodoStore, config: Config): void {
+    for (const def of Object.values(METADATA_TYPES)) {
+        context.subscriptions.push(registerCommand(def.renameCommand, `Failed to rename ${def.kind}`, async () => {
+            const names = store.getMetadataNames(def.kind);
+            if (names.length === 0) {
+                vscode.window.showInformationMessage(`No ${def.kind}s found in the current todo file.`);
+                return;
+            }
+            const oldName = await vscode.window.showQuickPick(names, { placeHolder: `Select ${def.kind} to rename` });
+            if (!oldName) { return; }
+            const newName = await vscode.window.showInputBox({ prompt: 'Enter new name (without prefix)', value: oldName });
+            if (!newName || newName === oldName) { return; }
+            if (!await renameMetadata(config, oldName, newName, [def.symbol])) {
+                vscode.window.showErrorMessage('Failed to rename.');
+            }
+        }));
+    }
 }

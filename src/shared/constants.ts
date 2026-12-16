@@ -24,9 +24,9 @@ export const CONTEXT_PATTERN = /(?:^|\s)@([\p{L}\p{N}_-]+)/gu;
 export const PRIORITY_PATTERN = /^\s*(\([A-Z]\))\s+/;
 // Metadata: key:value (value must not start with '/' to avoid matching URL schemes like https://)
 export const META_PATTERN = /[a-zA-Z][a-zA-Z0-9_-]*:[^\s/][^\s]*/g;
-// Tags: #tag
-export const TAG_PATTERN = /(^|\s)#([\p{L}\p{N}_-]+)/gu;
+// Tags: #tag (Issue番号のような数字だけの #123 は除外)
+export const TAG_PATTERN = /(^|\s)#(?!\d+(?![\p{L}\p{N}_-]))([\p{L}\p{N}_-]+)/gu;
 // due:YYYY-MM-DD (with optional leading whitespace, global). Group 1 captures the date value.
-export const DUE_DATE_PATTERN = /\s*due:(\d{4}-\d{2}-\d{2})/g;
+export const DUE_DATE_PATTERN = /\s*(?<![\w-])due:(\d{4}-\d{2}-\d{2})/g;
 // completed:YYYY-MM-DD value (with optional leading whitespace, global)
-export const COMPLETED_DATE_PATTERN = /\s*completed:\d{4}-\d{2}-\d{2}/g;
+export const COMPLETED_DATE_PATTERN = /\s*(?<![\w-])completed:\d{4}-\d{2}-\d{2}/g;

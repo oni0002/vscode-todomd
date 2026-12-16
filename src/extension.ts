@@ -7,24 +7,28 @@ import { setupEditorCommands } from './editor/commands';
 import { setupContextKeys } from './editor/context-keys';
 import { setupFileWatcher } from './core/watcher';
 import { setupTasksView } from './sidebar/tasks-view';
-import { setupMetadataView } from './sidebar/metadata-view';
+import { setupWebTasksView } from './sidebar/web-tasks-view';
+import { setupFilterView } from './sidebar/filter-view';
+import { ViewState, setupViewCommands } from './sidebar/view-state';
+import { setupRenameCommands } from './editor/rename';
 import { setupStatusBar } from './sidebar/status-bar';
-import { METADATA_TYPES } from './core/metadata-types';
 
 export function activate(context: vscode.ExtensionContext) {
     const configStore = new Config();
     const todoStore = new TodoStore(configStore);
-    context.subscriptions.push(configStore, todoStore);
+    const viewState = new ViewState();
+    context.subscriptions.push(configStore, todoStore, viewState);
 
-    setupContextKeys(context);
+    setupContextKeys(context, configStore);
     setupEditorCommands(context, todoStore, configStore);
     setupDecorator(context, configStore);
     setupCompletion(context, todoStore, configStore);
     setupFileWatcher(context, configStore, todoStore);
-    setupTasksView(context, configStore, todoStore);
-    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.tag);
-    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.project);
-    setupMetadataView(context, todoStore, configStore, METADATA_TYPES.context);
+    setupViewCommands(context, viewState, configStore, todoStore);
+    setupFilterView(context, todoStore, viewState);
+    setupWebTasksView(context, configStore, todoStore, viewState);
+    setupTasksView(context, configStore, todoStore, viewState);
+    setupRenameCommands(context, todoStore, configStore);
     setupStatusBar(context, todoStore, configStore);
     todoStore.refresh();
 }

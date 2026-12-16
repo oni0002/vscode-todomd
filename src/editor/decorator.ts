@@ -10,20 +10,18 @@ import { debounce } from '../shared/debounce';
 import { isOverdue } from '../shared/date-utils';
 
 type DecorationKey =
-    | 'project' | 'context' | 'meta' | 'completed' | 'tag'
+    | 'marker' | 'meta' | 'completed'
     | 'priorityA' | 'priorityB' | 'priorityC' | 'priorityDefault' | 'overdue';
 
 const DECORATION_DEFS: Record<DecorationKey, vscode.DecorationRenderOptions> = {
-    project:       { color: new vscode.ThemeColor('todomd.project'), fontWeight: 'bold' },
-    context:       { color: new vscode.ThemeColor('todomd.context'), fontWeight: 'bold' },
-    meta:          { color: new vscode.ThemeColor('todomd.metadata'), fontStyle: 'italic' },
+    marker:        { color: new vscode.ThemeColor('todomd.marker') },
+    meta:          { color: new vscode.ThemeColor('todomd.metadata') },
     completed:     { textDecoration: 'line-through', opacity: '0.5' },
-    tag:           { color: new vscode.ThemeColor('todomd.tag'), fontWeight: 'bold' },
     priorityA:     { color: new vscode.ThemeColor('todomd.priorityA'), fontWeight: 'bold' },
     priorityB:     { color: new vscode.ThemeColor('todomd.priorityB'), fontWeight: 'bold' },
     priorityC:     { color: new vscode.ThemeColor('todomd.priorityC'), fontWeight: 'bold' },
     priorityDefault: { color: new vscode.ThemeColor('todomd.priority') },
-    overdue:       { color: new vscode.ThemeColor('todomd.overdue'), fontWeight: 'bold' },
+    overdue:       { color: new vscode.ThemeColor('todomd.overdue') },
 };
 
 function createDecorationTypes(): Record<DecorationKey, vscode.TextEditorDecorationType> {
@@ -80,9 +78,7 @@ export class Decorator implements vscode.Disposable {
         const doc = editor.document;
         const allowedKeys = this.config.metadataKeys || [];
 
-        const projectDecs: vscode.DecorationOptions[] = [];
-        const contextDecs: vscode.DecorationOptions[] = [];
-        const tagDecs: vscode.DecorationOptions[] = [];
+        const markerDecs: vscode.DecorationOptions[] = [];
         const metaDecs: vscode.DecorationOptions[] = [];
         const overdueDecs: vscode.DecorationOptions[] = [];
         const completedDecs: vscode.DecorationOptions[] = [];
@@ -124,14 +120,14 @@ export class Decorator implements vscode.Disposable {
             }
 
             for (const m of text.matchAll(PROJECT_PATTERN)) {
-                projectDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
+                markerDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
             }
             for (const m of text.matchAll(CONTEXT_PATTERN)) {
-                contextDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
+                markerDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
             }
             for (const m of text.matchAll(TAG_PATTERN)) {
                 const hashIndex = m[0].indexOf('#');
-                tagDecs.push({ range: rangeOf(i, m.index + hashIndex, m.index + m[0].length) });
+                markerDecs.push({ range: rangeOf(i, m.index + hashIndex, m.index + m[0].length) });
             }
             for (const m of text.matchAll(META_PATTERN)) {
                 const [key, value] = m[0].split(':');
@@ -146,11 +142,9 @@ export class Decorator implements vscode.Disposable {
         }
 
         const decsMap: Record<DecorationKey, vscode.DecorationOptions[]> = {
-            project:         projectDecs,
-            context:         contextDecs,
+            marker:          markerDecs,
             meta:            metaDecs,
             completed:       completedDecs,
-            tag:             tagDecs,
             priorityA,
             priorityB,
             priorityC,

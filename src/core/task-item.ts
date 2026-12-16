@@ -13,6 +13,8 @@ export class TaskItem {
     due?: string;
     completedAt?: string;
     metadata: Record<string, string>;
+    /** タスク配下にインデントされた非タスク行(URLや補足など) */
+    notes: string[];
 
     constructor(data: Partial<TaskItem> & { label: string; lineIndex: number; isCompleted: boolean }) {
         this.label = data.label;
@@ -26,6 +28,7 @@ export class TaskItem {
         this.due = data.due;
         this.completedAt = data.completedAt;
         this.metadata = data.metadata || {};
+        this.notes = data.notes || [];
     }
 }
 

@@ -52,20 +52,24 @@ Enrich them with optional inline markers:
 
 ## Views
 
-The extension adds a sidebar with some views:
+The extension adds a sidebar with two views:
+
+**Filter** - narrows down the Tasks view.
+  Type in the search box to match labels, notes and markers (`#bug`, `+app`, ...).
+  Click the filter button in the box to pick **Overdue**, projects, contexts and tags (OR within a kind, AND across kinds).
+  Clicking the status bar item applies the Overdue filter.
 
 **Tasks** - mirrors the structure of your `todo.md` file.
-  Each item shows the task label and, for incomplete tasks, the due date (relative or ISO).
+  Each item shows the task label and its due date (relative or ISO), or the completion date for completed tasks.
+  Hover a task to see its metadata and the indented notes under it (URLs are clickable).
   Overdue tasks are marked with a warning icon.
   The view toolbar provides:
 
 - Add a new task (also available via command palette: **Todo.md: Add Task**)
 - Sort by priority or due date
-- Filter by tag, project, or context
+- Flat/tree layout and hiding completed tasks
 
-**Tags / Projects / Contexts** - grouped lists of all metadata values found in the file.
-  Clicking an entry shows all tasks that carry it.
-  Right-clicking a value lets you rename it across the entire file.
+Rename a project, context or tag across the file with **Todo.md: Rename Project / Context / Tag** in the command palette.
 
 ## Keybindings
 
@@ -88,3 +92,5 @@ These shortcuts work when the cursor is on a task line in your todo file:
 | `todomd.metadataKeys` | `[]` | Additional `key:value` keys to highlight (`due` and `completed` are always highlighted) |
 | `todomd.dateDisplayFormat` | `"relative"` | Due date display in the Tasks view: `"relative"` or `"iso"` |
 | `todomd.recordCompletionDate` | `true` | Append `completed:YYYY-MM-DD` automatically when a task is completed |
+| `todomd.showStatusBar` | `true` | Show incomplete and overdue task counts in the status bar |
+| `todomd.sidebarStyle` | `"native"` | (Experimental) `"native"`: tree view + filter box, `"webview"`: everything in one webview |

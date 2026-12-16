@@ -66,26 +66,6 @@
         "category": "Todo.md"
       },
       {
-        "command": "todomd.view.filter.tag",
-        "title": "Filter by Tag",
-        "category": "Todo.md"
-      },
-      {
-        "command": "todomd.view.filter.project",
-        "title": "Filter by Project",
-        "category": "Todo.md"
-      },
-      {
-        "command": "todomd.view.filter.context",
-        "title": "Filter by Context",
-        "category": "Todo.md"
-      },
-      {
-        "command": "todomd.view.filter.clear",
-        "title": "Clear Filter",
-        "category": "Todo.md"
-      },
-      {
         "command": "todomd.setPriority",
         "title": "Set Priority",
         "category": "Todo.md"
@@ -113,38 +93,17 @@
       {
         "command": "todomd.renameTag",
         "title": "Rename Tag",
-        "category": "Todo.md",
-        "icon": "$(edit)"
-      },
-      {
-        "command": "todomd.view.tags.expandAll",
-        "title": "Expand All Tags",
-        "category": "Todo.md",
-        "icon": "$(expand-all)"
+        "category": "Todo.md"
       },
       {
         "command": "todomd.renameProject",
         "title": "Rename Project",
-        "category": "Todo.md",
-        "icon": "$(edit)"
-      },
-      {
-        "command": "todomd.view.projects.expandAll",
-        "title": "Expand All Projects",
-        "category": "Todo.md",
-        "icon": "$(expand-all)"
+        "category": "Todo.md"
       },
       {
         "command": "todomd.renameContext",
         "title": "Rename Context",
-        "category": "Todo.md",
-        "icon": "$(edit)"
-      },
-      {
-        "command": "todomd.view.contexts.expandAll",
-        "title": "Expand All Contexts",
-        "category": "Todo.md",
-        "icon": "$(expand-all)"
+        "category": "Todo.md"
       },
       {
         "command": "todomd.view.toggleFlat",
@@ -169,6 +128,21 @@
         "title": "Show Completed Tasks",
         "category": "Todo.md",
         "icon": "$(eye)"
+      },
+      {
+        "command": "todomd.showOverdue",
+        "title": "Show Overdue Tasks",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.toggleSidebarStyle",
+        "title": "Toggle Sidebar Style (Experimental)",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.filter",
+        "title": "Filter and Sort Tasks",
+        "category": "Todo.md"
       }
     ],
     "submenus": [
@@ -178,9 +152,9 @@
         "icon": "$(sort-precedence)"
       },
       {
-        "id": "todomd.menu.filter",
-        "label": "Filter",
-        "icon": "$(filter)"
+        "id": "todomd.menu.sortWeb",
+        "label": "Sort",
+        "icon": "$(sort-precedence)"
       }
     ],
     "menus": {
@@ -198,35 +172,11 @@
           "group": "2_default"
         }
       ],
-      "todomd.menu.filter": [
-        {
-          "command": "todomd.view.filter.tag",
-          "group": "1_filter"
-        },
-        {
-          "command": "todomd.view.filter.project",
-          "group": "1_filter"
-        },
-        {
-          "command": "todomd.view.filter.context",
-          "group": "1_filter"
-        },
-        {
-          "command": "todomd.view.filter.clear",
-          "group": "2_clear"
-        }
-      ],
       "view/title": [
         {
           "command": "todomd.addTask",
           "group": "navigation",
           "when": "view == todomd.treeView"
-        },
-        {
-          "submenu": "todomd.menu.filter",
-          "group": "navigation",
-          "when": "view == todomd.treeView",
-          "icon": "$(filter)"
         },
         {
           "submenu": "todomd.menu.sort",
@@ -255,86 +205,81 @@
           "when": "view == todomd.treeView && todomd.isFlat"
         },
         {
-          "command": "todomd.view.tags.expandAll",
-          "when": "view == todomd.tagsView",
+          "command": "todomd.addTask",
           "group": "navigation",
-          "icon": "$(expand-all)"
+          "when": "view == todomd.webView"
         },
         {
-          "command": "todomd.view.projects.expandAll",
-          "when": "view == todomd.projectsView",
+          "submenu": "todomd.menu.sortWeb",
           "group": "navigation",
-          "icon": "$(expand-all)"
+          "when": "view == todomd.webView",
+          "icon": "$(sort-precedence)"
         },
         {
-          "command": "todomd.view.contexts.expandAll",
-          "when": "view == todomd.contextsView",
+          "command": "todomd.view.hideCompleted",
           "group": "navigation",
-          "icon": "$(expand-all)"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "todomd.renameTag",
-          "when": "view == todomd.tagsView && viewItem == tag",
-          "group": "inline"
+          "when": "view == todomd.webView && !todomd.hideCompleted"
         },
         {
-          "command": "todomd.renameTag",
-          "when": "view == todomd.tagsView && viewItem == tag",
-          "group": "1_actions"
+          "command": "todomd.view.showCompleted",
+          "group": "navigation",
+          "when": "view == todomd.webView && todomd.hideCompleted"
         },
         {
-          "command": "todomd.renameProject",
-          "when": "view == todomd.projectsView && viewItem == project",
-          "group": "inline"
+          "command": "todomd.view.toggleFlat",
+          "group": "navigation",
+          "when": "view == todomd.webView && !todomd.isFlat"
         },
         {
-          "command": "todomd.renameProject",
-          "when": "view == todomd.projectsView && viewItem == project",
-          "group": "1_actions"
-        },
-        {
-          "command": "todomd.renameContext",
-          "when": "view == todomd.contextsView && viewItem == context",
-          "group": "inline"
-        },
-        {
-          "command": "todomd.renameContext",
-          "when": "view == todomd.contextsView && viewItem == context",
-          "group": "1_actions"
+          "command": "todomd.view.toggleTree",
+          "group": "navigation",
+          "when": "view == todomd.webView && todomd.isFlat"
         }
       ],
       "editor/context": [
         {
           "command": "todomd.toggle",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         },
         {
           "command": "todomd.setPriority",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         },
         {
           "command": "todomd.setDue",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         },
         {
           "command": "todomd.setContext",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         },
         {
           "command": "todomd.setProject",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         },
         {
           "command": "todomd.setTag",
           "group": "1_todo_main",
-          "when": "editorLangId == markdown && todomd.isTaskLine"
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        }
+      ],
+      "todomd.menu.sortWeb": [
+        {
+          "command": "todomd.view.sort.priority",
+          "group": "1_sort"
+        },
+        {
+          "command": "todomd.view.sort.dueDate",
+          "group": "1_sort"
+        },
+        {
+          "command": "todomd.view.sort.none",
+          "group": "2_default"
         }
       ]
     },
@@ -350,27 +295,24 @@
     "views": {
       "todomd-view": [
         {
+          "type": "webview",
+          "id": "todomd.filterView",
+          "name": "Filter",
+          "when": "todomd.todoFileExists && config.todomd.sidebarStyle != 'webview'",
+          "initialSize": 1
+        },
+        {
           "id": "todomd.treeView",
           "name": "Tasks",
-          "icon": "$(list-unordered)"
+          "icon": "$(list-unordered)",
+          "initialSize": 4,
+          "when": "config.todomd.sidebarStyle != 'webview'"
         },
         {
-          "id": "todomd.tagsView",
-          "name": "Tags",
-          "icon": "$(tag)",
-          "visibility": "collapsed"
-        },
-        {
-          "id": "todomd.projectsView",
-          "name": "Projects",
-          "icon": "$(repo)",
-          "visibility": "collapsed"
-        },
-        {
-          "id": "todomd.contextsView",
-          "name": "Contexts",
-          "icon": "$(mention)",
-          "visibility": "collapsed"
+          "type": "webview",
+          "id": "todomd.webView",
+          "name": "Tasks",
+          "when": "config.todomd.sidebarStyle == 'webview'"
         }
       ]
     },
@@ -405,31 +347,22 @@
           "type": "boolean",
           "default": true,
           "description": "Show the status bar item with incomplete and overdue task counts."
-        }
-      }
-    },
-    "configurationDefaults": {
-      "[markdown]": {
-        "editor.quickSuggestions": {
-          "comments": "on",
-          "strings": "on",
-          "other": "on"
+        },
+        "todomd.sidebarStyle": {
+          "type": "string",
+          "enum": [
+            "native",
+            "webview"
+          ],
+          "default": "native",
+          "description": "[Experimental] Sidebar implementation: native tree with a filter box, or a single webview."
         }
       }
     },
     "colors": [
       {
-        "id": "todomd.project",
-        "description": "Color for +projects",
-        "defaults": {
-          "dark": "terminal.ansiYellow",
-          "light": "terminal.ansiYellow",
-          "highContrast": "terminal.ansiYellow"
-        }
-      },
-      {
-        "id": "todomd.context",
-        "description": "Color for @contexts",
+        "id": "todomd.marker",
+        "description": "Color for +projects, @contexts and #tags",
         "defaults": {
           "dark": "terminal.ansiCyan",
           "light": "terminal.ansiCyan",
@@ -437,21 +370,12 @@
         }
       },
       {
-        "id": "todomd.tag",
-        "description": "Color for #tags",
-        "defaults": {
-          "dark": "terminal.ansiMagenta",
-          "light": "terminal.ansiMagenta",
-          "highContrast": "terminal.ansiMagenta"
-        }
-      },
-      {
         "id": "todomd.metadata",
-        "description": "Color for key:value pairs",
+        "description": "Color for due:/completed: and other key:value pairs",
         "defaults": {
-          "dark": "terminal.ansiBlue",
-          "light": "terminal.ansiBlue",
-          "highContrast": "terminal.ansiBlue"
+          "dark": "descriptionForeground",
+          "light": "descriptionForeground",
+          "highContrast": "descriptionForeground"
         }
       },
       {
@@ -516,32 +440,32 @@
       {
         "command": "todomd.toggle",
         "key": "alt+x",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       },
       {
         "command": "todomd.setPriority",
         "key": "alt+p",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       },
       {
         "command": "todomd.setDue",
         "key": "alt+d",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       },
       {
         "command": "todomd.setContext",
         "key": "alt+c",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       },
       {
         "command": "todomd.setProject",
         "key": "alt+j",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       },
       {
         "command": "todomd.setTag",
         "key": "alt+t",
-        "when": "editorTextFocus && editorLangId == markdown"
+        "when": "editorTextFocus && todomd.isTodoFile"
       }
     ]
   },

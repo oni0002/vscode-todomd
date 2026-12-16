@@ -6,7 +6,7 @@ import { isOverdue } from '../shared/date-utils';
 
 export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStore, config: Config): void {
     const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-    item.command = 'todomd.createTodoFile';
+    item.command = 'todomd.showOverdue';
     context.subscriptions.push(item);
 
     const update = () => {
@@ -21,7 +21,7 @@ export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStor
             item.backgroundColor = undefined;
         } else if (overdue > 0) {
             item.text = `$(tasklist) ${incomplete} $(warning) ${overdue}`;
-            item.tooltip = `${incomplete} incomplete task${incomplete !== 1 ? 's' : ''}, ${overdue} overdue`;
+            item.tooltip = `${incomplete} incomplete task${incomplete !== 1 ? 's' : ''}, ${overdue} overdue (click to show overdue)`;
             item.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
         } else {
             item.text = `$(tasklist) ${incomplete}`;

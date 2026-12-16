@@ -1,21 +1,19 @@
 import * as vscode from 'vscode';
+import { Config } from '../core/config';
 import { TASK_LINE_PATTERN } from '../shared/constants';
+import { isTodoFilePath } from '../shared/file-matcher';
 
-export function setupContextKeys(context: vscode.ExtensionContext) {
+export function setupContextKeys(context: vscode.ExtensionContext, config: Config) {
+    const update = (editor: vscode.TextEditor | undefined) => {
+        const isTodoFile = !!editor && isTodoFilePath(editor.document.fileName, config.todoFile);
+        const isTask = isTodoFile && TASK_LINE_PATTERN.test(editor.document.lineAt(editor.selection.active.line).text);
+        vscode.commands.executeCommand('setContext', 'todomd.isTodoFile', isTodoFile);
+        vscode.commands.executeCommand('setContext', 'todomd.isTaskLine', isTask);
+    };
     context.subscriptions.push(
-        vscode.window.onDidChangeTextEditorSelection(e => updateContextKey(e.textEditor)),
-        vscode.window.onDidChangeActiveTextEditor(e => updateContextKey(e))
+        vscode.window.onDidChangeTextEditorSelection(e => update(e.textEditor)),
+        vscode.window.onDidChangeActiveTextEditor(update),
+        config.onDidChangeConfig(() => update(vscode.window.activeTextEditor)),
     );
-    // Update context key for the currently active editor
-    updateContextKey(vscode.window.activeTextEditor);
-}
-
-function updateContextKey(editor: vscode.TextEditor | undefined) {
-    if (!editor || editor.document.languageId !== 'markdown') {
-        vscode.commands.executeCommand('setContext', 'todomd.isTaskLine', false);
-        return;
-    }
-    const line = editor.document.lineAt(editor.selection.active.line);
-    const isTask = TASK_LINE_PATTERN.test(line.text);
-    vscode.commands.executeCommand('setContext', 'todomd.isTaskLine', isTask);
+    update(vscode.window.activeTextEditor);
 }

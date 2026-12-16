@@ -63,4 +63,31 @@ suite('Parser Test Suite', () => {
         assert.ok(t.label.includes('https://example.com'), `label should retain URL: ${t.label}`);
         assert.ok(t.label.includes('http://foo.bar/baz'), `label should retain URL: ${t.label}`);
     });
+
+    test('Numeric-only #123 is not a tag', () => {
+        const [task] = parse('- [ ] Fix #123 #2024-q1 #bug', 4, mockConfig);
+        assert.deepStrictEqual(task.tags, ['2024-q1', 'bug']);
+    });
+
+    test('Custom metadata value keeps colons', () => {
+        const cfg = { todoFile: 'TODO.md', metadataKeys: ['key'] } as unknown as Config;
+        const [task] = parse('- [ ] Task key:a:b', 4, cfg);
+        assert.strictEqual(task.metadata['key'], 'a:b');
+        assert.strictEqual(task.label, 'Task');
+    });
+
+    test('Indented non-task lines become notes of the nearest parent', () => {
+        const input = [
+            '- [ ] Parent',
+            '  - see https://example.com',
+            '  - [ ] Child',
+            '    memo for child',
+            '- [ ] Sibling',
+            '# Heading',
+        ].join('\n');
+        const [parent, sibling] = parse(input, 4, mockConfig);
+        assert.deepStrictEqual(parent.notes, ['see https://example.com']);
+        assert.deepStrictEqual(parent.children[0].notes, ['memo for child']);
+        assert.deepStrictEqual(sibling.notes, []);
+    });
 });

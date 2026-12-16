@@ -27,6 +27,15 @@ async function handleCheckboxChange(
     event: vscode.TreeCheckboxChangeEvent<vscode.TreeItem>,
     config: Config,
 ): Promise<void> {
+    for (const [item, state] of event.items) {
+        if (item instanceof TaskTreeItem) {
+            await setTaskCompleted(config, item.task.lineIndex, state === vscode.TreeItemCheckboxState.Checked);
+        }
+    }
+}
+
+/** todoファイルを(必要なら開いて)編集し、指定行のタスクの完了状態を変える。 */
+export async function setTaskCompleted(config: Config, line: number, completed: boolean): Promise<void> {
     const todoPath = resolveTodoPath(config.todoFile);
     if (!todoPath) { return; }
 
@@ -35,15 +44,6 @@ async function handleCheckboxChange(
         const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(todoPath));
         editor = await vscode.window.showTextDocument(doc, { preserveFocus: true, preview: false });
     }
-    if (!editor) { return; }
-
-    for (const [item, state] of event.items) {
-        if (item instanceof TaskTreeItem) {
-            if (state === vscode.TreeItemCheckboxState.Checked) {
-                await closeTask(editor, item.task.lineIndex, config.recordCompletionDate);
-            } else {
-                await openTask(editor, item.task.lineIndex);
-            }
-        }
-    }
+    if (completed) { await closeTask(editor, line, config.recordCompletionDate); }
+    else { await openTask(editor, line); }
 }

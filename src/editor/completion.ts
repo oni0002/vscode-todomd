@@ -9,7 +9,7 @@ export function setupCompletion(context: vscode.ExtensionContext, store: TodoSto
     const completionProvider = new CompletionProvider(store, config);
     context.subscriptions.push(
         vscode.languages.registerCompletionItemProvider(
-            ['markdown', 'plaintext'],
+            { language: 'markdown' },
             completionProvider,
             CONTEXT_SYMBOL, PROJECT_SYMBOL, TAG_SYMBOL, ':'
         )
@@ -72,10 +72,9 @@ export class CompletionProvider implements vscode.CompletionItemProvider {
     private getDueDateItems(): vscode.CompletionItem[] {
         return getFormattedDuePresets().map(p => {
             const item = new vscode.CompletionItem(p.dateStr, vscode.CompletionItemKind.Value);
-            item.detail = p.detail;
+            item.detail = p.label;
             item.sortText = p.dateStr;
             item.filterText = `${p.dateStr} ${p.label}`;
-            item.documentation = `${p.label} (${p.dateStr})`;
             return item;
         });
     }

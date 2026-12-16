@@ -56,7 +56,10 @@ function parseLine(text: string, allowedKeys: string[]): ParsedMetadata {
     }
 
     for (const m of maskedText.matchAll(META_PATTERN)) {
-        const [key, value] = m[0].split(':');
+        // 値にコロンを含められるよう最初のコロンだけで分割する
+        const sep = m[0].indexOf(':');
+        const key = m[0].slice(0, sep);
+        const value = m[0].slice(sep + 1);
         if (!key || !value) { continue; }
         if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
 
@@ -102,7 +105,15 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
         }
         if (inCodeBlock) { return; }
 
-        if (!TASK_LINE_PATTERN.test(line)) { return; }
+        if (!TASK_LINE_PATTERN.test(line)) {
+            // 直近でインデントの浅い親タスクにぶら下がる非タスク行はメモとして保持する
+            const text = line.trim();
+            if (!text) { return; }
+            const noteLevel = getIndentLevel(line, tabSize);
+            const owner = [...stack].reverse().find(e => e.level < noteLevel);
+            if (owner) { owner.task.notes.push(text.replace(/^[-*]\s+/, '')); }
+            return;
+        }
 
         const level = getIndentLevel(line, tabSize);
 

@@ -14,10 +14,6 @@ export interface MetadataTypeDef {
     symbol: string;
     /** VS Code ThemeIcon name for sidebar entries. */
     icon: string;
-    /** VS Code view ID for the sidebar panel. */
-    viewId: string;
-    /** Command ID for the expand-all action. */
-    expandAllCommand: string;
     /** Command ID for the rename action. */
     renameCommand: string;
 }
@@ -27,8 +23,6 @@ const TAG_TYPE: MetadataTypeDef = {
     field: 'tags',
     symbol: TAG_SYMBOL,
     icon: 'tag',
-    viewId: 'todomd.tagsView',
-    expandAllCommand: 'todomd.view.tags.expandAll',
     renameCommand: 'todomd.renameTag',
 };
 
@@ -37,8 +31,6 @@ const PROJECT_TYPE: MetadataTypeDef = {
     field: 'projects',
     symbol: PROJECT_SYMBOL,
     icon: 'repo',
-    viewId: 'todomd.projectsView',
-    expandAllCommand: 'todomd.view.projects.expandAll',
     renameCommand: 'todomd.renameProject',
 };
 
@@ -47,8 +39,6 @@ const CONTEXT_TYPE: MetadataTypeDef = {
     field: 'contexts',
     symbol: CONTEXT_SYMBOL,
     icon: 'mention',
-    viewId: 'todomd.contextsView',
-    expandAllCommand: 'todomd.view.contexts.expandAll',
     renameCommand: 'todomd.renameContext',
 };
 
