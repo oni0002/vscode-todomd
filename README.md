@@ -55,14 +55,14 @@ Enrich them with optional inline markers:
 The extension adds a sidebar with two views:
 
 **Filter** - narrows down the Tasks view.
-  Type in the search box to match labels, notes and markers (`#bug`, `+app`, ...).
+  Type in the search box to match labels and notes. Use `#tag`, `+project` and `@context` to match markers by prefix (OR within a kind, AND across kinds).
   Click the filter button in the box to pick **Overdue**, projects, contexts and tags (OR within a kind, AND across kinds).
   Clicking the status bar item applies the Overdue filter.
 
 **Tasks** - mirrors the structure of your `todo.md` file.
-  Each item shows the task label and its due date (relative or ISO), or the completion date for completed tasks.
+  Tasks are grouped under their Markdown headings (when the file has two or more).
+  Each item shows the task label, its priority and its due date (relative or ISO), or the completion date for completed tasks. Overdue dates are shown in red.
   Hover a task to see its metadata and the indented notes under it (URLs are clickable).
-  Overdue tasks are marked with a warning icon.
   The view toolbar provides:
 
 - Add a new task (also available via command palette: **Todo.md: Add Task**)
@@ -93,4 +93,5 @@ These shortcuts work when the cursor is on a task line in your todo file:
 | `todomd.dateDisplayFormat` | `"relative"` | Due date display in the Tasks view: `"relative"` or `"iso"` |
 | `todomd.recordCompletionDate` | `true` | Append `completed:YYYY-MM-DD` automatically when a task is completed |
 | `todomd.showStatusBar` | `true` | Show incomplete and overdue task counts in the status bar |
+| `todomd.groupByHeading` | `true` | Group tasks by Markdown heading (not applied in flat view or with a single heading) |
 | `todomd.sidebarStyle` | `"native"` | (Experimental) `"native"`: tree view + filter box, `"webview"`: everything in one webview |

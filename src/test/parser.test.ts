@@ -8,6 +8,19 @@ suite('Parser Test Suite', () => {
         metadataKeys: []
     } as unknown as Config;
 
+    test('Tasks record the heading they sit under', () => {
+        const input = ['# TODO', '## Work', '- [ ] A', '  - [ ] A1', '## Home ##', '- [ ] B', '```', '## not a heading', '```', '- [ ] C'].join('\n');
+        const tasks = parse(input, 4, mockConfig);
+        assert.deepStrictEqual(tasks.map(t => t.heading), ['Work', 'Home', 'Home']);
+        assert.strictEqual(tasks[0].children[0].heading, 'Work');
+        assert.strictEqual(parse('- [ ] X', 4, mockConfig)[0].heading, undefined);
+    });
+
+    test('A heading ends the previous task\'s nesting', () => {
+        const tasks = parse(['- [ ] A', '## H', '  - [ ] B'].join('\n'), 4, mockConfig);
+        assert.deepStrictEqual(tasks.map(t => t.label), ['A', 'B']);
+    });
+
     test('Parse single task', () => {
         const tasks = parse('- [ ] Task 1', 4, mockConfig);
         assert.strictEqual(tasks.length, 1);

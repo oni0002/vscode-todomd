@@ -6,18 +6,26 @@ import { resolveTodoPath } from '../shared/file-matcher';
 import { TaskTreeItem } from './task-tree-item';
 import { isFilterActive } from './filters';
 import { ViewState } from './view-state';
-import { VisibleNode, visibleTree } from './visible-tree';
+import { VisibleEntry, VisibleNode, countIncomplete as countVisibleIncomplete, groupByHeading, hasMultipleHeadings, isGroup, visibleTree } from './visible-tree';
 import { wireTreeView } from './tree-view-helpers';
 
 export function setupTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore, state: ViewState): void {
     new TasksView(context, config, store, state);
 }
 
-class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
-    private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | undefined | null | void>();
+/** 見出しごとのグループ行 */
+class GroupTreeItem extends vscode.TreeItem {
+    constructor(public readonly children: VisibleNode[], heading: string) {
+        super(heading, vscode.TreeItemCollapsibleState.Expanded);
+        this.description = String(countVisibleIncomplete(children));
+    }
+}
+
+class TasksView implements vscode.TreeDataProvider<TaskTreeItem | GroupTreeItem> {
+    private readonly _onDidChangeTreeData = new vscode.EventEmitter<TaskTreeItem | GroupTreeItem | undefined | null | void>();
     public readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
-    private treeView: vscode.TreeView<TaskTreeItem>;
+    private treeView: vscode.TreeView<TaskTreeItem | GroupTreeItem>;
 
     constructor(
         context: vscode.ExtensionContext,
@@ -48,23 +56,27 @@ class TasksView implements vscode.TreeDataProvider<TaskTreeItem> {
         this._onDidChangeTreeData.fire();
     }
 
-    private visible(): VisibleNode[] {
-        return visibleTree(this.store.tasks, {
+    private visible(): VisibleEntry[] {
+        const nodes = visibleTree(this.store.tasks, {
             filter: this.state.filter,
             hideCompleted: this.state.hideCompleted,
             flat: this.state.flat,
             sorter: this.state.sorter,
         });
+        return this.config.groupByHeading && !this.state.flat && hasMultipleHeadings(this.store.tasks) ? groupByHeading(nodes) : nodes;
     }
 
-    getTreeItem(element: TaskTreeItem): vscode.TreeItem { return element; }
+    getTreeItem(element: TaskTreeItem | GroupTreeItem): vscode.TreeItem { return element; }
 
-    getChildren(element?: TaskTreeItem): TaskTreeItem[] {
+    getChildren(element?: TaskTreeItem | GroupTreeItem): (TaskTreeItem | GroupTreeItem)[] {
         const todoPath = resolveTodoPath(this.config.todoFile);
         if (!todoPath) { return []; }
-        const nodes = element ? element.node.children : this.visible();
         const filterActive = isFilterActive(this.state.filter);
-        return nodes.map(node => new TaskTreeItem(node, todoPath, this.config, filterActive));
+        const toItem = (e: VisibleEntry) => isGroup(e)
+            ? new GroupTreeItem(e.children, e.heading)
+            : new TaskTreeItem(e, todoPath, this.config, filterActive);
+        if (element instanceof GroupTreeItem) { return element.children.map(toItem); }
+        return (element ? element.node.children : this.visible()).map(toItem);
     }
 }
 

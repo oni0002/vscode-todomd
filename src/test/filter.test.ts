@@ -26,6 +26,18 @@ suite('Filter Test Suite', () => {
         assert.strictEqual(q('write missing'), false);
     });
 
+    test('query tokens #tag +project @context match by prefix, OR within a kind', () => {
+        const t = task({ label: 'Fix', tags: ['bugfix'], projects: ['app'], contexts: ['work'] });
+        const q = (query: string) => matchesFilter(t, { ...emptyFilter(), query });
+        assert.strictEqual(q('#bug'), true);
+        assert.strictEqual(q('#urgent #bugfix'), true);
+        assert.strictEqual(q('#bug +web'), false);
+        assert.strictEqual(q('+app @work fix'), true);
+        assert.strictEqual(q('#'), true);
+        // 記号付きトークンは本文には当たらない
+        assert.strictEqual(matchesFilter(task({ label: 'see #bug' }), { ...emptyFilter(), query: '#bug' }), false);
+    });
+
     test('overdue ignores completed tasks and future dates', () => {
         const f = { ...emptyFilter(), overdue: true };
         assert.strictEqual(matchesFilter(task({ due: '2000-01-01' }), f), true);

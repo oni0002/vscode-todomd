@@ -97,6 +97,7 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
     const rootTasks: TaskItem[] = [];
     const stack: { level: number, task: TaskItem }[] = [];
     let inCodeBlock = false;
+    let heading: string | undefined;
 
     lines.forEach((line, index) => {
         if (/^\s*```/.test(line)) {
@@ -104,6 +105,14 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
             return;
         }
         if (inCodeBlock) { return; }
+
+        const headingMatch = /^ {0,3}#{1,6}\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+        if (headingMatch) {
+            heading = headingMatch[1];
+            // 見出しをまたいだ行をメモやサブタスクとして前のタスクに結び付けない
+            stack.length = 0;
+            return;
+        }
 
         if (!TASK_LINE_PATTERN.test(line)) {
             // 直近でインデントの浅い親タスクにぶら下がる非タスク行はメモとして保持する
@@ -130,7 +139,8 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
             tags: parsed.tags,
             due: parsed.due,
             completedAt: parsed.completedAt,
-            metadata: parsed.metadata
+            metadata: parsed.metadata,
+            heading,
         });
 
         while (stack.length > 0 && stack[stack.length - 1].level >= level) { stack.pop(); }

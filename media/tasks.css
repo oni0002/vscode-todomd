@@ -65,7 +65,7 @@ a:hover { color: var(--vscode-textLink-activeForeground); }
 #pop {
     position: fixed; z-index: 20; box-sizing: border-box; max-width: 420px; padding: 8px 10px; line-height: 1.5; font-size: 12px;
     color: var(--vscode-editorHoverWidget-foreground); background: var(--vscode-editorHoverWidget-background);
-    border: 1px solid var(--vscode-editorHoverWidget-border); border-radius: 3px; box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+    border: 1px solid var(--vscode-editorHoverWidget-border); border-radius: 6px; box-shadow: 0 2px 8px var(--vscode-widget-shadow);
     overflow-wrap: anywhere;
 }
 #pop .title { font-weight: bold; }

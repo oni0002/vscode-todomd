@@ -6,7 +6,7 @@ import { TaskItem, walkTasks } from '../core/task-item';
 import { describeDate, isOverdue } from '../shared/date-utils';
 import { isFilterActive, Filter } from './filters';
 import { ViewState } from './view-state';
-import { VisibleNode, visibleTree } from './visible-tree';
+import { VisibleEntry, countIncomplete, groupByHeading, hasMultipleHeadings, isGroup, visibleTree } from './visible-tree';
 import { setTaskCompleted } from './tree-view-helpers';
 
 /** [実験] 検索・絞り込み・タスク一覧をすべてWebviewで描画する版。todomd.sidebarStyle=webview で有効。 */
@@ -17,6 +17,9 @@ export function setupWebTasksView(context: vscode.ExtensionContext, config: Conf
 }
 
 interface TaskNode {
+    /** 行の識別子。タスクは行番号、見出しグループは見出しの文字列 */
+    key: string;
+    group?: boolean;
     line: number;
     label: string;
     done: boolean;
@@ -80,12 +83,13 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
 </html>`;
 
         const post = () => {
-            const nodes = visibleTree(this.store.tasks, {
+            const tree = visibleTree(this.store.tasks, {
                 filter: this.state.filter,
                 hideCompleted: this.state.hideCompleted,
                 flat: this.state.flat,
                 sorter: this.state.sorter,
             });
+            const nodes = this.config.groupByHeading && !this.state.flat && hasMultipleHeadings(this.store.tasks) ? groupByHeading(tree) : tree;
             let incomplete = 0;
             walkTasks(this.store.tasks, t => { if (!t.isCompleted) { incomplete++; } });
             view.badge = incomplete > 0 && this.config.sidebarStyle === 'webview'
@@ -147,10 +151,18 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
         }
     }
 
-    private toNode(n: VisibleNode): TaskNode {
+    private toNode(n: VisibleEntry): TaskNode {
+        if (isGroup(n)) {
+            return {
+                key: `#${n.heading}`, group: true, line: -1, label: n.heading, done: false,
+                projects: [], contexts: [], tags: [], desc: String(countIncomplete(n.children)), overdue: false,
+                meta: [], notes: [], children: n.children.map(c => this.toNode(c)),
+            };
+        }
         const t: TaskItem = n.task;
         const date = t.isCompleted ? t.completedAt : t.due;
         return {
+            key: String(t.lineIndex),
             line: t.lineIndex,
             label: t.label,
             done: t.isCompleted,

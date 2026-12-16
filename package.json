@@ -348,6 +348,11 @@
           "default": true,
           "description": "Show the status bar item with incomplete and overdue task counts."
         },
+        "todomd.groupByHeading": {
+          "type": "boolean",
+          "default": true,
+          "description": "Group tasks in the sidebar by their Markdown heading (not applied in flat view or when the file has only one heading)."
+        },
         "todomd.sidebarStyle": {
           "type": "string",
           "enum": [

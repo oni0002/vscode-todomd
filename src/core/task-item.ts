@@ -15,6 +15,8 @@ export class TaskItem {
     metadata: Record<string, string>;
     /** タスク配下にインデントされた非タスク行(URLや補足など) */
     notes: string[];
+    /** タスクが属するMarkdown見出しの本文(# は除く) */
+    heading?: string;
 
     constructor(data: Partial<TaskItem> & { label: string; lineIndex: number; isCompleted: boolean }) {
         this.label = data.label;
@@ -29,6 +31,7 @@ export class TaskItem {
         this.completedAt = data.completedAt;
         this.metadata = data.metadata || {};
         this.notes = data.notes || [];
+        this.heading = data.heading;
     }
 }
 

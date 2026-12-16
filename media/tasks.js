@@ -17,9 +17,12 @@ let model = { nodes: [], filter: { query: '', projects: [], contexts: [], tags: 
 // 既定は折りたたみ。絞り込み中だけ一致を見つけやすいよう展開し、flipは絞り込み中に手動で反転した行
 const expanded = new Set((vscode.getState() || {}).expanded || []);
 const flipped = new Set();
+// 見出しグループは既定で展開。閉じたものだけ覚える
+const collapsedGroups = new Set((vscode.getState() || {}).collapsedGroups || []);
 let filterKey = '';
-const isOpen = line => hasFilter(model.filter) || model.filter.query.trim() !== '' ? !flipped.has(line) : expanded.has(line);
-let focusLine = null;
+const filtering = () => hasFilter(model.filter) || model.filter.query.trim() !== '';
+const isOpen = n => n.group ? !collapsedGroups.has(n.key) : filtering() ? !flipped.has(n.key) : expanded.has(n.key);
+let focusKey = null;
 
 const $ = id => document.getElementById(id);
 const queryEl = $('query'), clearEl = $('clear'), filterEl = $('filter'), chipsEl = $('chips'), treeEl = $('tree'), messageEl = $('message');
@@ -70,7 +73,7 @@ function visibleRows() {
     const rows = [];
     const walk = (nodes, depth, parent) => nodes.forEach(n => {
         rows.push({ node: n, depth, parent });
-        if (n.children.length && isOpen(n.line)) { walk(n.children, depth + 1, n); }
+        if (n.children.length && isOpen(n)) { walk(n.children, depth + 1, n); }
     });
     walk(model.nodes, 0, null);
     return rows;
@@ -79,7 +82,7 @@ function visibleRows() {
 function renderTree() {
     const hadFocus = treeEl.contains(document.activeElement);
     const rows = visibleRows();
-    if (!rows.some(r => r.node.line === focusLine)) { focusLine = rows.length ? rows[0].node.line : null; }
+    if (!rows.some(r => r.node.key === focusKey)) { focusKey = rows.length ? rows[0].node.key : null; }
     treeEl.replaceChildren(...rows.map(({ node, depth }) => rowEl(node, depth)));
     if (hadFocus) { const f = treeEl.querySelector('.row[tabindex="0"]'); if (f) { f.focus(); } }
 
@@ -95,20 +98,25 @@ function renderTree() {
 }
 
 function rowEl(n, depth) {
-    const row = el('div', `row${n.done ? ' done' : ''}`);
+    const row = el('div', `row${n.done ? ' done' : ''}${n.group ? ' group' : ''}`);
     row.setAttribute('role', 'treeitem');
     row.setAttribute('aria-level', String(depth + 1));
-    row.tabIndex = n.line === focusLine ? 0 : -1;
-    row.dataset.line = String(n.line);
+    row.tabIndex = n.key === focusKey ? 0 : -1;
+    row.dataset.key = n.key;
     row.style.paddingLeft = `${depth * 12 + 4}px`;
 
     const twisty = el('span', 'twisty');
     if (n.children.length) {
-        const open = isOpen(n.line);
+        const open = isOpen(n);
         row.setAttribute('aria-expanded', String(open));
         twisty.classList.toggle('open', open);
         twisty.append(icon('chevron'));
-        twisty.onclick = e => { e.stopPropagation(); toggleCollapse(n.line); };
+        twisty.onclick = e => { e.stopPropagation(); toggleCollapse(n); };
+    }
+    if (n.group) {
+        row.append(twisty, el('span', 'text', n.label), el('span', 'spacer'), el('span', 'desc', n.desc));
+        row.onclick = () => { focusKey = n.key; toggleCollapse(n); };
+        return row;
     }
     const box = el('input');
     box.type = 'checkbox';
@@ -127,27 +135,27 @@ function rowEl(n, depth) {
     }
     if (n.desc) { row.append(el('span', `desc${n.overdue ? ' overdue' : ''}`, n.desc)); }
 
-    row.onclick = () => { focusLine = n.line; vscode.postMessage({ type: 'open', line: n.line }); };
+    row.onclick = () => { focusKey = n.key; vscode.postMessage({ type: 'open', line: n.line }); };
     row.onmouseenter = () => showPopSoon(row, n);
     row.onmouseleave = hidePopSoon;
     return row;
 }
 
-function toggleCollapse(line) {
-    const set = hasFilter(model.filter) || model.filter.query.trim() !== '' ? flipped : expanded;
-    if (set.has(line)) { set.delete(line); } else { set.add(line); }
-    vscode.setState({ expanded: [...expanded] });
+function toggleCollapse(n) {
+    const set = n.group ? collapsedGroups : filtering() ? flipped : expanded;
+    if (set.has(n.key)) { set.delete(n.key); } else { set.add(n.key); }
+    vscode.setState({ expanded: [...expanded], collapsedGroups: [...collapsedGroups] });
     renderTree();
 }
 
 treeEl.addEventListener('keydown', e => {
     const rows = visibleRows();
-    const i = rows.findIndex(r => String(r.node.line) === (e.target.dataset && e.target.dataset.line));
+    const i = rows.findIndex(r => r.node.key === (e.target.dataset && e.target.dataset.key));
     if (i < 0) { return; }
     const { node, parent } = rows[i];
     const go = j => {
         const r = rows[Math.max(0, Math.min(rows.length - 1, j))];
-        focusLine = r.node.line;
+        focusKey = r.node.key;
         renderTree();
         treeEl.querySelector('.row[tabindex="0"]').focus();
     };
@@ -156,10 +164,10 @@ treeEl.addEventListener('keydown', e => {
         case 'ArrowUp': go(i - 1); break;
         case 'Home': go(0); break;
         case 'End': go(rows.length - 1); break;
-        case 'ArrowRight': if (node.children.length && !isOpen(node.line)) { toggleCollapse(node.line); } else if (node.children.length) { go(i + 1); } break;
-        case 'ArrowLeft': if (node.children.length && isOpen(node.line)) { toggleCollapse(node.line); } else if (parent) { go(rows.findIndex(r => r.node === parent)); } break;
-        case 'Enter': vscode.postMessage({ type: 'open', line: node.line }); break;
-        case ' ': vscode.postMessage({ type: 'toggle', line: node.line, done: !node.done }); break;
+        case 'ArrowRight': if (node.children.length && !isOpen(node)) { toggleCollapse(node); } else if (node.children.length) { go(i + 1); } break;
+        case 'ArrowLeft': if (node.children.length && isOpen(node)) { toggleCollapse(node); } else if (parent) { go(rows.findIndex(r => r.node === parent)); } break;
+        case 'Enter': if (node.group) { toggleCollapse(node); } else { vscode.postMessage({ type: 'open', line: node.line }); } break;
+        case ' ': if (node.group) { toggleCollapse(node); } else { vscode.postMessage({ type: 'toggle', line: node.line, done: !node.done }); } break;
         default: return;
     }
     e.preventDefault();
