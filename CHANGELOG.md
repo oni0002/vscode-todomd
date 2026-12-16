@@ -2,17 +2,15 @@
 
 ## [Unreleased]
 
-- Add Filter view (search box, filter picker for overdue/project/context/tag); remove the Tags/Projects/Contexts views
+- Redesign the sidebar as a single webview with a search box and filter picker (overdue/project/context/tag); remove the Tags/Projects/Contexts views
 - Rename tag/project/context is now available from the command palette
 - Task tooltip shows indented notes (URLs become links); completed tasks show their completion date
 - Status bar click shows overdue tasks
 - Add `todomd.archiveHeadings`: sections under `## Archive` / `## Archived` are ignored
 - Add **Archive Completed Tasks** command
 - Right-click menu on sidebar tasks (toggle, priority, due date, project, context, tag)
-- Webview sidebar is now the default (`todomd.sidebarStyle`)
 - Group tasks by Markdown heading (`todomd.groupByHeading`)
 - Search supports `#tag`, `+project` and `@context` (prefix match)
-- Add experimental all-in-one Webview sidebar (`todomd.sidebarStyle`)
 - Priority shown as a pill; tags/projects/contexts and notes moved to the hover; nested tasks start collapsed
 - Limit completion and shortcuts to the todo file; remove generic snippets
 - Date presets reduced to Today / Tomorrow / Next Week

@@ -7,9 +7,9 @@ import { describeDate, isOverdue } from '../shared/date-utils';
 import { isFilterActive, Filter } from './filters';
 import { ViewState } from './view-state';
 import { VisibleEntry, countIncomplete, groupByHeading, hasMultipleHeadings, isGroup, visibleTree } from './visible-tree';
-import { setTaskCompleted } from './tree-view-helpers';
+import { setTaskCompleted } from '../editor/todo-editor';
 
-/** [実験] 検索・絞り込み・タスク一覧をすべてWebviewで描画する版。todomd.sidebarStyle=webview で有効。 */
+/** 検索・絞り込み・タスク一覧をすべてWebviewで描画するサイドバー */
 export function setupWebTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore, state: ViewState): void {
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider('todomd.webView', new WebTasksProvider(context.extensionUri, config, store, state)),
@@ -92,7 +92,7 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
             const nodes = this.config.groupByHeading && !this.state.flat && hasMultipleHeadings(this.store.tasks) ? groupByHeading(tree) : tree;
             let incomplete = 0;
             walkTasks(this.store.tasks, t => { if (!t.isCompleted) { incomplete++; } });
-            view.badge = incomplete > 0 && this.config.sidebarStyle === 'webview'
+            view.badge = incomplete > 0
                 ? { value: incomplete, tooltip: `${incomplete} incomplete task${incomplete === 1 ? '' : 's'}` }
                 : undefined;
             view.description = this.state.describe();

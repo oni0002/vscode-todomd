@@ -52,14 +52,14 @@ Enrich them with optional inline markers:
 
 ## Views
 
-The extension adds a sidebar with two views:
+The extension adds a **Tasks** sidebar view with a search box above the task list.
 
-**Filter** - narrows down the Tasks view.
+**Search and filter** - narrows down the list.
   Type in the search box to match labels and notes. Use `#tag`, `+project` and `@context` to match markers by prefix (OR within a kind, AND across kinds).
-  Click the filter button in the box to pick **Overdue**, projects, contexts and tags (OR within a kind, AND across kinds).
+  Click the filter button in the box to pick **Overdue**, sorting, projects, contexts and tags (OR within a kind, AND across kinds).
   Clicking the status bar item applies the Overdue filter.
 
-**Tasks** - mirrors the structure of your `todo.md` file.
+**Task list** - mirrors the structure of your `todo.md` file.
   Tasks are grouped under their Markdown headings (when the file has two or more).
   Each item shows the task label, its priority and its due date (relative or ISO), or the completion date for completed tasks. Overdue dates are shown in red.
   Hover a task to see its metadata and the indented notes under it (URLs are clickable).
@@ -98,4 +98,3 @@ These shortcuts work when the cursor is on a task line in your todo file:
 | `todomd.showStatusBar` | `true` | Show incomplete and overdue task counts in the status bar |
 | `todomd.archiveHeadings` | `["Archive", "Archived"]` | Sections under these headings (case-insensitive) are ignored: their tasks are not shown or counted |
 | `todomd.groupByHeading` | `true` | Group tasks by Markdown heading (not applied in flat view or with a single heading) |
-| `todomd.sidebarStyle` | `"webview"` | `"webview"`: search box and task list in one webview, `"native"`: native tree view with a separate filter box |

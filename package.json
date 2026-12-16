@@ -135,11 +135,6 @@
         "category": "Todo.md"
       },
       {
-        "command": "todomd.toggleSidebarStyle",
-        "title": "Toggle Sidebar Style (Experimental)",
-        "category": "Todo.md"
-      },
-      {
         "command": "todomd.view.filter",
         "title": "Filter and Sort Tasks",
         "category": "Todo.md"
@@ -152,63 +147,13 @@
     ],
     "submenus": [
       {
-        "id": "todomd.menu.sort",
-        "label": "Sort",
-        "icon": "$(sort-precedence)"
-      },
-      {
         "id": "todomd.menu.sortWeb",
         "label": "Sort",
         "icon": "$(sort-precedence)"
       }
     ],
     "menus": {
-      "todomd.menu.sort": [
-        {
-          "command": "todomd.view.sort.priority",
-          "group": "1_sort"
-        },
-        {
-          "command": "todomd.view.sort.dueDate",
-          "group": "1_sort"
-        },
-        {
-          "command": "todomd.view.sort.none",
-          "group": "2_default"
-        }
-      ],
       "view/title": [
-        {
-          "command": "todomd.addTask",
-          "group": "navigation",
-          "when": "view == todomd.treeView"
-        },
-        {
-          "submenu": "todomd.menu.sort",
-          "group": "navigation",
-          "when": "view == todomd.treeView",
-          "icon": "$(sort-precedence)"
-        },
-        {
-          "command": "todomd.view.hideCompleted",
-          "group": "navigation",
-          "when": "view == todomd.treeView && !todomd.hideCompleted"
-        },
-        {
-          "command": "todomd.view.showCompleted",
-          "group": "navigation",
-          "when": "view == todomd.treeView && todomd.hideCompleted"
-        },
-        {
-          "command": "todomd.view.toggleFlat",
-          "group": "navigation",
-          "when": "view == todomd.treeView && !todomd.isFlat"
-        },
-        {
-          "command": "todomd.view.toggleTree",
-          "group": "navigation",
-          "when": "view == todomd.treeView && todomd.isFlat"
-        },
         {
           "command": "todomd.addTask",
           "group": "navigation",
@@ -244,11 +189,6 @@
           "command": "todomd.archiveCompleted",
           "group": "1_actions",
           "when": "view == todomd.webView"
-        },
-        {
-          "command": "todomd.archiveCompleted",
-          "group": "1_actions",
-          "when": "view == todomd.treeView"
         }
       ],
       "editor/context": [
@@ -343,23 +283,8 @@
       "todomd-view": [
         {
           "type": "webview",
-          "id": "todomd.filterView",
-          "name": "Filter",
-          "when": "todomd.todoFileExists && config.todomd.sidebarStyle != 'webview'",
-          "initialSize": 1
-        },
-        {
-          "id": "todomd.treeView",
-          "name": "Tasks",
-          "icon": "$(list-unordered)",
-          "initialSize": 4,
-          "when": "config.todomd.sidebarStyle != 'webview'"
-        },
-        {
-          "type": "webview",
           "id": "todomd.webView",
-          "name": "Tasks",
-          "when": "config.todomd.sidebarStyle == 'webview'"
+          "name": "Tasks"
         }
       ]
     },
@@ -410,15 +335,6 @@
           "type": "boolean",
           "default": true,
           "description": "Group tasks in the sidebar by their Markdown heading (not applied in flat view or when the file has only one heading)."
-        },
-        "todomd.sidebarStyle": {
-          "type": "string",
-          "enum": [
-            "native",
-            "webview"
-          ],
-          "default": "webview",
-          "description": "Sidebar implementation: a single webview (search box and task list), or a native tree view with a separate filter box (limited layout)."
         }
       }
     },
@@ -485,18 +401,6 @@
           "light": "#6b8e23",
           "highContrast": "#c6fc86"
         }
-      }
-    ],
-    "viewsWelcome": [
-      {
-        "view": "todomd.treeView",
-        "contents": "No workspace folder is open.\n[Open Folder](command:vscode.openFolder)",
-        "when": "workspaceFolderCount == 0"
-      },
-      {
-        "view": "todomd.treeView",
-        "contents": "No todo.md found in this workspace.\n[Create todo.md](command:todomd.createTodoFile)",
-        "when": "workspaceFolderCount != 0 && !todomd.todoFileExists"
       }
     ],
     "keybindings": [

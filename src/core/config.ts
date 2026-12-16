@@ -6,7 +6,6 @@ export class Config implements vscode.Disposable {
     public metadataKeys!: string[];
     public recordCompletionDate!: boolean;
     public showStatusBar!: boolean;
-    public sidebarStyle!: string;
     public groupByHeading!: boolean;
     public archiveHeadings!: string[];
 
@@ -36,7 +35,6 @@ export class Config implements vscode.Disposable {
         this.metadataKeys = config.get<string[]>('metadataKeys', []);
         this.recordCompletionDate = config.get<boolean>('recordCompletionDate', true);
         this.showStatusBar = config.get<boolean>('showStatusBar', true);
-        this.sidebarStyle = config.get<string>('sidebarStyle', 'webview');
         this.groupByHeading = config.get<boolean>('groupByHeading', true);
         this.archiveHeadings = config.get<string[]>('archiveHeadings', ['Archive', 'Archived']);
     }

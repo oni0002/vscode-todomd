@@ -3,13 +3,10 @@ import { Config } from '../core/config';
 import { Filter, emptyFilter } from './filters';
 import { SortType, Sorter, createSorter } from './sorters';
 import { TodoStore } from '../core/todo-store';
-import { pickFilters } from './filter-view';
-import { OPEN_COMMAND, TOGGLE_COMMAND } from './task-tree-item';
-import { setTaskCompleted } from './tree-view-helpers';
-import { resolveTodoPath } from '../shared/file-matcher';
+import { pickFilters } from './filter-picker';
 import { registerCommand } from '../shared/command-utils';
 
-/** サイドバーの表示状態(絞り込み・並べ替え・表示形式)。ネイティブ版とWebview版で共有する。 */
+/** サイドバーの表示状態(絞り込み・並べ替え・表示形式) */
 export class ViewState implements vscode.Disposable {
     private _filter: Filter = emptyFilter();
     private _sortType: SortType | undefined;
@@ -65,13 +62,6 @@ export class ViewState implements vscode.Disposable {
 
 export function setupViewCommands(context: vscode.ExtensionContext, state: ViewState, config: Config, store: TodoStore): void {
     context.subscriptions.push(
-        registerCommand(OPEN_COMMAND, 'Failed to open task', async (line: number) => {
-            const todoPath = resolveTodoPath(config.todoFile);
-            if (!todoPath) { return; }
-            await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(todoPath),
-                { selection: new vscode.Range(line, 0, line, 0) });
-        }),
-        registerCommand(TOGGLE_COMMAND, 'Failed to toggle task', (line: number, done: boolean) => setTaskCompleted(config, line, done)),
         registerCommand('todomd.view.filter', 'Failed to open filter', () => pickFilters(store, state)),
         registerCommand('todomd.view.toggleFlat', 'Failed to toggle flat view', () => state.toggleFlat()),
         registerCommand('todomd.view.toggleTree', 'Failed to toggle tree view', () => state.toggleFlat()),
@@ -80,18 +70,9 @@ export function setupViewCommands(context: vscode.ExtensionContext, state: ViewS
         registerCommand('todomd.view.sort.dueDate', 'Failed to sort by due date', () => state.toggleSort('DueDate')),
         registerCommand('todomd.view.hideCompleted', 'Failed to hide completed', () => state.toggleHideCompleted()),
         registerCommand('todomd.view.showCompleted', 'Failed to show completed', () => state.toggleHideCompleted()),
-        registerCommand('todomd.toggleSidebarStyle', 'Failed to switch sidebar style', async () => {
-            const next = config.sidebarStyle === 'webview' ? 'native' : 'webview';
-            // 設定が定義されているスコープに書く(ワークスペース設定があると、ユーザー設定の変更が効かないため)
-            const cfg = vscode.workspace.getConfiguration('todomd');
-            const target = cfg.inspect('sidebarStyle')?.workspaceValue !== undefined
-                ? vscode.ConfigurationTarget.Workspace
-                : vscode.ConfigurationTarget.Global;
-            await cfg.update('sidebarStyle', next, target);
-        }),
         registerCommand('todomd.showOverdue', 'Failed to show overdue tasks', async () => {
             state.setFilter({ ...emptyFilter(), overdue: true });
-            await vscode.commands.executeCommand(config.sidebarStyle === 'webview' ? 'todomd.webView.focus' : 'todomd.treeView.focus');
+            await vscode.commands.executeCommand('todomd.webView.focus');
         }),
     );
 }
