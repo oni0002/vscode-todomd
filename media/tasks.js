@@ -103,7 +103,7 @@ function rowEl(n, depth) {
     row.setAttribute('aria-level', String(depth + 1));
     row.tabIndex = n.key === focusKey ? 0 : -1;
     row.dataset.key = n.key;
-    row.style.paddingLeft = `${depth * 12 + 4}px`;
+    row.style.paddingLeft = `${depth * 12 + 8}px`;
 
     const twisty = el('span', 'twisty');
     if (n.children.length) {
