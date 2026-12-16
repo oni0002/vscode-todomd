@@ -76,8 +76,8 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
 <button id="filter" title="Filter" aria-label="Filter"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M6 12v-1h4v1H6zM4 7h8v1H4V7zm10-4v1H2V3h12z"/></svg></button>
 </div>
 <div id="chips"></div>
-<div id="tree" role="tree" aria-label="Tasks"></div>
 <div id="message"></div>
+<div id="tree" role="tree" aria-label="Tasks"></div>
 <script nonce="${nonce}" src="${asset('tasks.js')}"></script>
 </body>
 </html>`;
@@ -155,7 +155,7 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
         if (isGroup(n)) {
             return {
                 key: `#${n.heading}`, group: true, line: -1, label: n.heading, done: false,
-                projects: [], contexts: [], tags: [], desc: String(countIncomplete(n.children)), overdue: false,
+                projects: [], contexts: [], tags: [], desc: countIncomplete(n.children) > 0 ? String(countIncomplete(n.children)) : '', overdue: false,
                 meta: [], notes: [], children: n.children.map(c => this.toNode(c)),
             };
         }

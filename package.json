@@ -136,7 +136,7 @@
       },
       {
         "command": "todomd.view.filter",
-        "title": "Filter and Sort Tasks",
+        "title": "Filter Tasks",
         "category": "Todo.md"
       },
       {

@@ -47,10 +47,11 @@ function sendFilter(patch) {
 }
 let timer;
 queryEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => sendFilter({}), 150); renderBar(); });
-clearEl.onclick = () => { queryEl.value = ''; queryEl.focus(); renderBar(); sendFilter({}); };
+// 検索欄の×は、文字とフィルタ(チップ)をまとめて解除する
+clearEl.onclick = () => { queryEl.value = ''; queryEl.focus(); sendFilter({ projects: [], contexts: [], tags: [], overdue: false }); renderBar(); };
 
 function renderBar() {
-    clearEl.hidden = queryEl.value === '';
+    clearEl.hidden = queryEl.value === '' && !hasFilter(model.filter);
     filterEl.classList.toggle('active', hasFilter(model.filter));
     const chips = [];
     const chip = (text, onclick) => {
@@ -105,7 +106,7 @@ function rowEl(n, depth) {
     row.dataset.key = n.key;
     // 右クリックでVS Code標準のメニュー(package.jsonのwebview/context)を出し、対象行を渡す
     row.dataset.vscodeContext = JSON.stringify(n.group ? { preventDefaultContextMenuItems: true } : { webviewSection: 'task', line: n.line, preventDefaultContextMenuItems: true });
-    row.style.paddingLeft = `${depth * 12 + 8}px`;
+    row.style.paddingLeft = `${depth * 12 + 4}px`;
 
     const twisty = el('span', 'twisty');
     if (n.children.length) {
@@ -116,7 +117,7 @@ function rowEl(n, depth) {
         twisty.onclick = e => { e.stopPropagation(); toggleCollapse(n); };
     }
     if (n.group) {
-        row.append(twisty, el('span', 'text', n.label), el('span', 'spacer'), el('span', 'desc', n.desc));
+        row.append(twisty, el('span', 'text', n.label), el('span', 'spacer'), ...(n.desc ? [el('span', 'count', n.desc)] : []));
         row.onclick = () => { focusKey = n.key; toggleCollapse(n); };
         return row;
     }
@@ -139,7 +140,9 @@ function rowEl(n, depth) {
 
     row.onclick = () => { focusKey = n.key; vscode.postMessage({ type: 'open', line: n.line }); };
     row.onmouseenter = () => showPopSoon(row, n);
-    row.onmouseleave = hidePopSoon;
+    row.onmouseleave = () => { suppressKey = null; hidePopSoon(); };
+    // クリック(展開の矢印を含む)でポップアップを閉じ、その行から出るまで再表示しない。展開した中身を隠さないため
+    row.onmousedown = () => { suppressKey = n.key; hidePop(); };
     return row;
 }
 
@@ -200,7 +203,9 @@ function linkify(text) {
     return out;
 }
 
+let suppressKey = null;
 function showPopSoon(row, n) {
+    if (suppressKey === n.key) { return; }
     clearTimeout(hideTimer);
     clearTimeout(showTimer);
     const meta = [];
