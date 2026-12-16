@@ -73,7 +73,7 @@ suite('Parser Test Suite', () => {
     });
 
     test('URL schemes are not parsed as metadata', () => {
-        const config = { todoFile: 'TODO.md', metadataKeys: ['https', 'http'] } as unknown as Config;
+        const config = { todoFile: 'TODO.md', metadataKeys: ['https', 'http'], archiveHeadings: [] } as unknown as Config;
         const input = '- [ ] Read https://example.com and http://foo.bar/baz due:2024-01-01';
         const tasks = parse(input, 4, config);
         const t = tasks[0];
@@ -90,7 +90,7 @@ suite('Parser Test Suite', () => {
     });
 
     test('Custom metadata value keeps colons', () => {
-        const cfg = { todoFile: 'TODO.md', metadataKeys: ['key'] } as unknown as Config;
+        const cfg = { todoFile: 'TODO.md', metadataKeys: ['key'], archiveHeadings: [] } as unknown as Config;
         const [task] = parse('- [ ] Task key:a:b', 4, cfg);
         assert.strictEqual(task.metadata['key'], 'a:b');
         assert.strictEqual(task.label, 'Task');
