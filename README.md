@@ -3,6 +3,8 @@
 Manage tasks in plain Markdown, right in VS Code.
 Inspired by [todo.txt](https://github.com/todotxt/todo.txt), but not strictly compliant - it uses Markdown checkbox syntax and extends the format with nesting and custom metadata.
 
+![Overview: the Tasks sidebar next to todo.md](images/overview.png)
+
 ## Syntax
 
 Tasks are standard Markdown checkboxes.
@@ -56,21 +58,26 @@ The extension adds a **Tasks** sidebar view with a search box above the task lis
 
 **Search and filter** - narrows down the list.
   Type in the search box to match labels and notes. Use `#tag`, `+project` and `@context` to match markers by prefix (OR within a kind, AND across kinds).
-  Click the filter button in the box to pick **Overdue**, sorting, projects, contexts and tags (OR within a kind, AND across kinds).
+  Click the filter button in the box to pick **Overdue**, projects, contexts and tags (OR within a kind, AND across kinds).
   Clicking the status bar item applies the Overdue filter.
+
+![Searching with #sec](images/search.png)
 
 **Task list** - mirrors the structure of your `todo.md` file.
   Tasks are grouped under their Markdown headings (when the file has two or more).
   Each item shows the task label, its priority and its due date (relative or ISO), or the completion date for completed tasks. Overdue dates are shown in red.
   Hover a task to see its metadata and the indented notes under it (URLs are clickable).
-  The view toolbar provides:
+
+![Hover popup with markers and notes](images/hover.png)
+
+**Toolbar and menus**
 
 - Add a new task (also available via command palette: **Todo.md: Add Task**)
 - Sort by priority or due date
 - Flat/tree layout and hiding completed tasks
 - **Archive Completed Tasks** (in the `...` menu or command palette) moves completed tasks, with their notes and subtasks, to the end of the archive section (see `todomd.archiveHeadings`)
 
-Right-click a task in the sidebar (webview) to toggle it or set its priority, due date, project, context and tag.
+Right-click a task in the sidebar to toggle it or set its priority, due date, project, context and tag.
 
 Rename a project, context or tag across the file with **Todo.md: Rename Project / Context / Tag** in the command palette.
 
