@@ -143,6 +143,11 @@
         "command": "todomd.view.filter",
         "title": "Filter and Sort Tasks",
         "category": "Todo.md"
+      },
+      {
+        "command": "todomd.archiveCompleted",
+        "title": "Archive Completed Tasks",
+        "category": "Todo.md"
       }
     ],
     "submenus": [
@@ -234,6 +239,16 @@
           "command": "todomd.view.toggleTree",
           "group": "navigation",
           "when": "view == todomd.webView && todomd.isFlat"
+        },
+        {
+          "command": "todomd.archiveCompleted",
+          "group": "1_actions",
+          "when": "view == todomd.webView"
+        },
+        {
+          "command": "todomd.archiveCompleted",
+          "group": "1_actions",
+          "when": "view == todomd.treeView"
         }
       ],
       "editor/context": [
@@ -280,6 +295,38 @@
         {
           "command": "todomd.view.sort.none",
           "group": "2_default"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "todomd.toggle",
+          "group": "1_edit@1",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        },
+        {
+          "command": "todomd.setPriority",
+          "group": "2_set@1",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        },
+        {
+          "command": "todomd.setDue",
+          "group": "2_set@2",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        },
+        {
+          "command": "todomd.setProject",
+          "group": "2_set@3",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        },
+        {
+          "command": "todomd.setContext",
+          "group": "2_set@4",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        },
+        {
+          "command": "todomd.setTag",
+          "group": "2_set@5",
+          "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
         }
       ]
     },
@@ -370,8 +417,8 @@
             "native",
             "webview"
           ],
-          "default": "native",
-          "description": "[Experimental] Sidebar implementation: native tree with a filter box, or a single webview."
+          "default": "webview",
+          "description": "Sidebar implementation: a single webview (search box and task list), or a native tree view with a separate filter box (limited layout)."
         }
       }
     },

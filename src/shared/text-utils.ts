@@ -27,6 +27,12 @@ export function updatePriority(text: string, value: string | undefined): string 
     return result;
 }
 
+/** Markdownの見出し行なら階層(#の数)と本文を返す。 */
+export function parseHeading(line: string): { level: number; text: string } | undefined {
+    const m = /^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+    return m ? { level: m[1].length, text: m[2] } : undefined;
+}
+
 export function escapeRegExp(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

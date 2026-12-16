@@ -7,8 +7,8 @@ import { escapeRegExp, getToggledText, updatePriority } from '../shared/text-uti
  * Toggles the status of all task lines within the current selection.
  * If any task in the range is incomplete, all are completed; otherwise all are reopened.
  */
-export async function toggleTask(editor: vscode.TextEditor, recordCompletionDate = true): Promise<void> {
-    const { start, end } = editor.selection;
+export async function toggleTask(editor: vscode.TextEditor, recordCompletionDate = true, line?: number): Promise<void> {
+    const start = { line: line ?? editor.selection.start.line }, end = { line: line ?? editor.selection.end.line };
     const doc = editor.document;
     const linesToToggle: number[] = [];
     let hasIncomplete = false;
@@ -58,28 +58,28 @@ export async function openTask(editor: vscode.TextEditor, targetLine: number): P
     await editor.edit(b => b.replace(line.range, getToggledText(line.text, false)));
 }
 
-export async function setPriority(editor: vscode.TextEditor, priority: string): Promise<void> {
+export async function setPriority(editor: vscode.TextEditor, priority: string, line?: number): Promise<void> {
     const letter = priority ? priority.replace(/[()]/g, '') : undefined;
-    await modifyTask(editor, (text) => updatePriority(text, letter));
+    await modifyTask(editor, (text) => updatePriority(text, letter), line);
 }
 
-export async function setDueDate(editor: vscode.TextEditor, date: string): Promise<void> {
+export async function setDueDate(editor: vscode.TextEditor, date: string, line?: number): Promise<void> {
     await modifyTask(editor, (text) => {
         const cleaned = text.replace(DUE_DATE_PATTERN, '').trimEnd();
         return date ? `${cleaned} ${DUE_KEY}:${date}` : cleaned;
-    });
+    }, line);
 }
 
-export async function addMetadata(editor: vscode.TextEditor, prefix: string, value: string): Promise<void> {
+export async function addMetadata(editor: vscode.TextEditor, prefix: string, value: string, line?: number): Promise<void> {
     await modifyTask(editor, (text) => {
         const escaped = escapeRegExp(prefix + value);
         const regex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
         return regex.test(text) ? text : `${text} ${prefix}${value}`;
-    });
+    }, line);
 }
 
-export function getDueDate(editor: vscode.TextEditor): { current: string | undefined, today: string } {
-    const lineText = editor.document.lineAt(editor.selection.active.line).text;
+export function getDueDate(editor: vscode.TextEditor, line?: number): { current: string | undefined, today: string } {
+    const lineText = editor.document.lineAt(line ?? editor.selection.active.line).text;
     const dueMatch = lineText.matchAll(DUE_DATE_PATTERN).next().value;
     return { current: dueMatch ? dueMatch[1] : undefined, today: formatDate(new Date()) };
 }
@@ -87,11 +87,11 @@ export function getDueDate(editor: vscode.TextEditor): { current: string | undef
 /**
  * Modify task lines based on a callback that transforms the text.
  */
-async function modifyTask(editor: vscode.TextEditor, callback: (text: string) => string): Promise<void> {
+async function modifyTask(editor: vscode.TextEditor, callback: (text: string) => string, line?: number): Promise<void> {
     const selection = editor.selection;
     const edits: { range: vscode.Range, newText: string }[] = [];
 
-    for (let i = selection.start.line; i <= selection.end.line; i++) {
+    for (let i = line ?? selection.start.line; i <= (line ?? selection.end.line); i++) {
         const line = editor.document.lineAt(i);
         if (TASK_LINE_PATTERN.test(line.text)) {
             const newText = callback(line.text);

@@ -3,7 +3,7 @@ import { Config } from '../core/config';
 import { TodoStore } from '../core/todo-store';
 import { closeTask, openTask } from '../editor/task-edit';
 import { TaskTreeItem } from './task-tree-item';
-import { isTodoFilePath, resolveTodoPath } from '../shared/file-matcher';
+import { ensureTodoEditor } from '../editor/todo-editor';
 
 /**
  * Wires shared TreeView behavior: registers the view for disposal, refreshes
@@ -36,14 +36,8 @@ async function handleCheckboxChange(
 
 /** todoファイルを(必要なら開いて)編集し、指定行のタスクの完了状態を変える。 */
 export async function setTaskCompleted(config: Config, line: number, completed: boolean): Promise<void> {
-    const todoPath = resolveTodoPath(config.todoFile);
-    if (!todoPath) { return; }
-
-    let editor = vscode.window.activeTextEditor;
-    if (!editor || !isTodoFilePath(editor.document.uri.fsPath, config.todoFile)) {
-        const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(todoPath));
-        editor = await vscode.window.showTextDocument(doc, { preserveFocus: true, preview: false });
-    }
+    const editor = await ensureTodoEditor(config);
+    if (!editor) { return; }
     if (completed) { await closeTask(editor, line, config.recordCompletionDate); }
     else { await openTask(editor, line); }
 }

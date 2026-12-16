@@ -7,6 +7,9 @@
 - Task tooltip shows indented notes (URLs become links); completed tasks show their completion date
 - Status bar click shows overdue tasks
 - Add `todomd.archiveHeadings`: sections under `## Archive` / `## Archived` are ignored
+- Add **Archive Completed Tasks** command
+- Right-click menu on sidebar tasks (toggle, priority, due date, project, context, tag)
+- Webview sidebar is now the default (`todomd.sidebarStyle`)
 - Group tasks by Markdown heading (`todomd.groupByHeading`)
 - Search supports `#tag`, `+project` and `@context` (prefix match)
 - Add experimental all-in-one Webview sidebar (`todomd.sidebarStyle`)

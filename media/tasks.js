@@ -103,6 +103,8 @@ function rowEl(n, depth) {
     row.setAttribute('aria-level', String(depth + 1));
     row.tabIndex = n.key === focusKey ? 0 : -1;
     row.dataset.key = n.key;
+    // 右クリックでVS Code標準のメニュー(package.jsonのwebview/context)を出し、対象行を渡す
+    row.dataset.vscodeContext = JSON.stringify(n.group ? { preventDefaultContextMenuItems: true } : { webviewSection: 'task', line: n.line, preventDefaultContextMenuItems: true });
     row.style.paddingLeft = `${depth * 12 + 8}px`;
 
     const twisty = el('span', 'twisty');
@@ -240,6 +242,7 @@ function hidePopSoon() { clearTimeout(showTimer); hideTimer = setTimeout(hidePop
 pop.onmouseenter = () => clearTimeout(hideTimer);
 pop.onmouseleave = hidePopSoon;
 treeEl.addEventListener('scroll', hidePop);
+treeEl.addEventListener('contextmenu', hidePop);
 
 /* ---------- 受信 ---------- */
 window.addEventListener('message', ({ data }) => {

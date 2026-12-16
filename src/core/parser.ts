@@ -5,7 +5,7 @@ import {
     PROJECT_PATTERN, CONTEXT_PATTERN, PRIORITY_PATTERN, META_PATTERN, TAG_PATTERN,
     DUE_KEY, COMPLETED_KEY, isStandardMetaKey,
 } from '../shared/constants';
-import { getIndentLevel } from '../shared/text-utils';
+import { getIndentLevel, parseHeading } from '../shared/text-utils';
 
 interface ParsedMetadata {
     priority?: string;
@@ -109,12 +109,11 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
         }
         if (inCodeBlock) { return; }
 
-        const headingMatch = /^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+        const headingMatch = parseHeading(line);
         if (headingMatch) {
-            const headingLevel = headingMatch[1].length;
-            if (archiveLevel !== undefined && headingLevel <= archiveLevel) { archiveLevel = undefined; }
-            if (archiveLevel === undefined && archiveNames.includes(headingMatch[2].toLowerCase())) { archiveLevel = headingLevel; }
-            heading = headingMatch[2];
+            if (archiveLevel !== undefined && headingMatch.level <= archiveLevel) { archiveLevel = undefined; }
+            if (archiveLevel === undefined && archiveNames.includes(headingMatch.text.toLowerCase())) { archiveLevel = headingMatch.level; }
+            heading = headingMatch.text;
             // 見出しをまたいだ行をメモやサブタスクとして前のタスクに結び付けない
             stack.length = 0;
             return;

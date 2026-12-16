@@ -68,6 +68,9 @@ The extension adds a sidebar with two views:
 - Add a new task (also available via command palette: **Todo.md: Add Task**)
 - Sort by priority or due date
 - Flat/tree layout and hiding completed tasks
+- **Archive Completed Tasks** (in the `...` menu or command palette) moves completed tasks, with their notes and subtasks, to the end of the archive section (see `todomd.archiveHeadings`)
+
+Right-click a task in the sidebar (webview) to toggle it or set its priority, due date, project, context and tag.
 
 Rename a project, context or tag across the file with **Todo.md: Rename Project / Context / Tag** in the command palette.
 
@@ -95,4 +98,4 @@ These shortcuts work when the cursor is on a task line in your todo file:
 | `todomd.showStatusBar` | `true` | Show incomplete and overdue task counts in the status bar |
 | `todomd.archiveHeadings` | `["Archive", "Archived"]` | Sections under these headings (case-insensitive) are ignored: their tasks are not shown or counted |
 | `todomd.groupByHeading` | `true` | Group tasks by Markdown heading (not applied in flat view or with a single heading) |
-| `todomd.sidebarStyle` | `"native"` | (Experimental) `"native"`: tree view + filter box, `"webview"`: everything in one webview |
+| `todomd.sidebarStyle` | `"webview"` | `"webview"`: search box and task list in one webview, `"native"`: native tree view with a separate filter box |
