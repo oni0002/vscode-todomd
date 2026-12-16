@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [0.1.0] - 2026-12-16
 
 - Redesign the sidebar as a single webview with a search box and filter picker (overdue/project/context/tag); remove the Tags/Projects/Contexts views
 - Rename tag/project/context is now available from the command palette
