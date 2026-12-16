@@ -348,6 +348,17 @@
           "default": true,
           "description": "Show the status bar item with incomplete and overdue task counts."
         },
+        "todomd.archiveHeadings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Archive",
+            "Archived"
+          ],
+          "description": "Headings (case-insensitive) whose sections are ignored. Tasks under them are not shown or counted. Set to an empty list to disable."
+        },
         "todomd.groupByHeading": {
           "type": "boolean",
           "default": true,

@@ -6,6 +6,7 @@
 - Rename tag/project/context is now available from the command palette
 - Task tooltip shows indented notes (URLs become links); completed tasks show their completion date
 - Status bar click shows overdue tasks
+- Add `todomd.archiveHeadings`: sections under `## Archive` / `## Archived` are ignored
 - Group tasks by Markdown heading (`todomd.groupByHeading`)
 - Search supports `#tag`, `+project` and `@context` (prefix match)
 - Add experimental all-in-one Webview sidebar (`todomd.sidebarStyle`)

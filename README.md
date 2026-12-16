@@ -93,5 +93,6 @@ These shortcuts work when the cursor is on a task line in your todo file:
 | `todomd.dateDisplayFormat` | `"relative"` | Due date display in the Tasks view: `"relative"` or `"iso"` |
 | `todomd.recordCompletionDate` | `true` | Append `completed:YYYY-MM-DD` automatically when a task is completed |
 | `todomd.showStatusBar` | `true` | Show incomplete and overdue task counts in the status bar |
+| `todomd.archiveHeadings` | `["Archive", "Archived"]` | Sections under these headings (case-insensitive) are ignored: their tasks are not shown or counted |
 | `todomd.groupByHeading` | `true` | Group tasks by Markdown heading (not applied in flat view or with a single heading) |
 | `todomd.sidebarStyle` | `"native"` | (Experimental) `"native"`: tree view + filter box, `"webview"`: everything in one webview |

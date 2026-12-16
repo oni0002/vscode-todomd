@@ -98,6 +98,9 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
     const stack: { level: number, task: TaskItem }[] = [];
     let inCodeBlock = false;
     let heading: string | undefined;
+    // アーカイブ見出し配下を読み飛ばす間、その見出しの階層(#の数)を持つ
+    let archiveLevel: number | undefined;
+    const archiveNames = config.archiveHeadings.map(h => h.toLowerCase());
 
     lines.forEach((line, index) => {
         if (/^\s*```/.test(line)) {
@@ -106,13 +109,17 @@ export function parse(content: string, tabSize: number, config: Config): TaskIte
         }
         if (inCodeBlock) { return; }
 
-        const headingMatch = /^ {0,3}#{1,6}\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+        const headingMatch = /^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
         if (headingMatch) {
-            heading = headingMatch[1];
+            const headingLevel = headingMatch[1].length;
+            if (archiveLevel !== undefined && headingLevel <= archiveLevel) { archiveLevel = undefined; }
+            if (archiveLevel === undefined && archiveNames.includes(headingMatch[2].toLowerCase())) { archiveLevel = headingLevel; }
+            heading = headingMatch[2];
             // 見出しをまたいだ行をメモやサブタスクとして前のタスクに結び付けない
             stack.length = 0;
             return;
         }
+        if (archiveLevel !== undefined) { return; }
 
         if (!TASK_LINE_PATTERN.test(line)) {
             // 直近でインデントの浅い親タスクにぶら下がる非タスク行はメモとして保持する

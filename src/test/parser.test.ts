@@ -5,7 +5,8 @@ import { Config } from '../core/config';
 suite('Parser Test Suite', () => {
     const mockConfig = {
         todoFile: 'TODO.md',
-        metadataKeys: []
+        metadataKeys: [],
+        archiveHeadings: ['Archive', 'Archived']
     } as unknown as Config;
 
     test('Tasks record the heading they sit under', () => {
@@ -19,6 +20,12 @@ suite('Parser Test Suite', () => {
     test('A heading ends the previous task\'s nesting', () => {
         const tasks = parse(['- [ ] A', '## H', '  - [ ] B'].join('\n'), 4, mockConfig);
         assert.deepStrictEqual(tasks.map(t => t.label), ['A', 'B']);
+    });
+
+    test('Sections under archive headings are ignored until a heading of the same or higher level', () => {
+        const input = ['## Work', '- [ ] A', '## archived', '- [x] B', '  note', '### Old', '- [x] C', '## Home', '- [ ] D', '# Archive', '- [ ] E'].join('\n');
+        assert.deepStrictEqual(parse(input, 4, mockConfig).map(t => t.label), ['A', 'D']);
+        assert.strictEqual(parse(input, 4, { ...mockConfig, archiveHeadings: [] } as unknown as Config).length, 5);
     });
 
     test('Parse single task', () => {

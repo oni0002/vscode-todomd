@@ -8,6 +8,7 @@ export class Config implements vscode.Disposable {
     public showStatusBar!: boolean;
     public sidebarStyle!: string;
     public groupByHeading!: boolean;
+    public archiveHeadings!: string[];
 
     private _onDidChangeConfig = new vscode.EventEmitter<void>();
     public readonly onDidChangeConfig: vscode.Event<void> = this._onDidChangeConfig.event;
@@ -37,5 +38,6 @@ export class Config implements vscode.Disposable {
         this.showStatusBar = config.get<boolean>('showStatusBar', true);
         this.sidebarStyle = config.get<string>('sidebarStyle', 'native');
         this.groupByHeading = config.get<boolean>('groupByHeading', true);
+        this.archiveHeadings = config.get<string[]>('archiveHeadings', ['Archive', 'Archived']);
     }
 }
