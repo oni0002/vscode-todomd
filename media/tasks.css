@@ -80,7 +80,8 @@ a:hover { color: var(--vscode-textLink-activeForeground); }
 #pop .pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 #pop .pill { padding: 0 8px; border-radius: 10px; font-size: 1em; color: var(--vscode-foreground); background: color-mix(in srgb, var(--vscode-foreground) 14%, transparent); }
 #pop .metarow { display: flex; align-items: center; gap: 6px; }
-#pop .metarow svg { flex: none; }
+/* 日本語フォントの行ボックスで数字が下寄りになるぶん、アイコンも下げて中心を合わせる */
+#pop .metarow svg { flex: none; position: relative; top: 3px; }
 #pop .title .prio { font-weight: normal; margin: 0 0 0 4px; padding: 0 6px; border-radius: 10px; font-size: 1em; line-height: inherit; vertical-align: baseline; }
 #pop .metarow { margin: 6px 0; line-height: 20px; }
 #pop .metarow.overdue { color: var(--vscode-todomd-overdue, #d00); }
