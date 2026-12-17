@@ -1,5 +1,13 @@
 # Change Log
 
+## [0.1.1] - 2026-12-17
+
+- Add a `+` button on group rows to add a task under that heading
+- Hide view-only commands (sort, flat/tree, show/hide completed) from the command palette; flat/tree toggle moved to the `...` menu
+- Status bar uses a clock icon for overdue tasks
+- Priority badges are outlined for every letter; overdue due dates are red in the hover
+- Fix: hover date icon alignment
+
 ## [0.1.0] - 2026-12-16
 
 - Redesign the sidebar as a single webview with a search box and filter picker (overdue/project/context/tag); remove the Tags/Projects/Contexts views

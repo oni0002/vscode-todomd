@@ -64,7 +64,7 @@ The extension adds a **Tasks** sidebar view with a search box above the task lis
 ![Searching with #sec](images/search.png)
 
 **Task list** - mirrors the structure of your `todo.md` file.
-  Tasks are grouped under their Markdown headings (when the file has two or more).
+  Tasks are grouped under their Markdown headings (when the file has two or more). Hover a group to show a `+` button that adds a task under that heading.
   Each item shows the task label, its priority and its due date (relative or ISO), or the completion date for completed tasks. Overdue dates are shown in red.
   Hover a task to see its metadata and the indented notes under it (URLs are clickable).
 
