@@ -45,10 +45,9 @@ input:focus, button:focus-visible { outline: 1px solid var(--vscode-focusBorder)
 .text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .row.done .text { text-decoration: line-through; opacity: .6; }
 .prio {
-    flex: none; margin-right: 6px; min-width: 16px; padding: 0 4px; box-sizing: border-box; border: 1px solid transparent; text-align: center; font-size: .8em; line-height: 12px; border-radius: 10px;
-    color: var(--vscode-foreground); background: var(--vscode-badge-background);
+    flex: none; margin-right: 6px; min-width: 16px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--c, color-mix(in srgb, var(--vscode-foreground) 45%, transparent)); text-align: center; font-size: .8em; line-height: 12px; border-radius: 10px;
+    color: var(--vscode-foreground); background: transparent;
 }
-.prio.pA, .prio.pB, .prio.pC { background: transparent; border: 1px solid var(--c); }
 .prio.pA { --c: var(--vscode-todomd-priorityA); }
 .prio.pB { --c: var(--vscode-todomd-priorityB); }
 .prio.pC { --c: var(--vscode-todomd-priorityC); }
@@ -82,7 +81,7 @@ a:hover { color: var(--vscode-textLink-activeForeground); }
 #pop .pill { padding: 0 8px; border-radius: 10px; font-size: 1em; color: var(--vscode-foreground); background: color-mix(in srgb, var(--vscode-foreground) 14%, transparent); }
 #pop .metarow { display: flex; align-items: center; gap: 6px; }
 #pop .metarow svg { flex: none; }
-#pop .title .prio { margin: 0 0 0 4px; padding: 0 6px; border-radius: 10px; font-size: 1em; line-height: inherit; vertical-align: baseline; }
+#pop .title .prio { font-weight: normal; margin: 0 0 0 4px; padding: 0 6px; border-radius: 10px; font-size: 1em; line-height: inherit; vertical-align: baseline; }
 #pop .metarow { margin: 6px 0; line-height: 20px; }
 #pop .metarow.overdue { color: var(--vscode-todomd-overdue, #d00); }
 #pop .meta { color: var(--vscode-descriptionForeground); }
