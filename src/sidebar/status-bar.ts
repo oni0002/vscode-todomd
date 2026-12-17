@@ -20,7 +20,7 @@ export function setupStatusBar(context: vscode.ExtensionContext, store: TodoStor
             item.tooltip = 'All tasks complete';
             item.backgroundColor = undefined;
         } else if (overdue > 0) {
-            item.text = `$(tasklist) ${incomplete} $(warning) ${overdue}`;
+            item.text = `$(tasklist) ${incomplete} $(clock) ${overdue}`;
             item.tooltip = `${incomplete} incomplete task${incomplete !== 1 ? 's' : ''}, ${overdue} overdue (click to show overdue)`;
             item.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
         } else {
