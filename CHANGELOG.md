@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.2] - 2026-12-17
+
+- Status bar no longer uses a warning background for overdue tasks
+- Fix: links in the hover popup opened twice (browser plus VS Code's link dialog)
+- Fix: hover popup icons are vertically aligned with the text
+
 ## [0.1.1] - 2026-12-17
 
 - Add a `+` button on group rows to add a task under that heading
