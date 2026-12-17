@@ -143,11 +143,6 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
             case 'addToGroup':
                 if (typeof msg.heading === 'string' && msg.heading) { await addTaskToHeading(this.config, msg.heading); }
                 break;
-            case 'openUrl':
-                if (typeof msg.url === 'string' && /^https?:\/\//i.test(msg.url)) {
-                    await vscode.env.openExternal(vscode.Uri.parse(msg.url));
-                }
-                break;
             case 'createTodoFile':
                 await vscode.commands.executeCommand('todomd.createTodoFile');
                 break;

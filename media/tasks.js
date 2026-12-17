@@ -201,7 +201,6 @@ function linkify(text) {
         const a = el('a', '', m[1] || url);
         a.href = url;
         a.title = url;
-        a.onclick = e => { e.preventDefault(); vscode.postMessage({ type: 'openUrl', url }); };
         out.push(a);
         last = m.index + m[0].length;
     }
