@@ -171,17 +171,17 @@
         },
         {
           "command": "todomd.view.toggleFlat",
-          "group": "navigation",
+          "group": "1_view@1",
           "when": "view == todomd.webView && !todomd.isFlat"
         },
         {
           "command": "todomd.view.toggleTree",
-          "group": "navigation",
+          "group": "1_view@1",
           "when": "view == todomd.webView && todomd.isFlat"
         },
         {
           "command": "todomd.archiveCompleted",
-          "group": "1_actions",
+          "group": "2_actions@1",
           "when": "view == todomd.webView"
         }
       ],
@@ -261,6 +261,60 @@
           "command": "todomd.setTag",
           "group": "2_set@5",
           "when": "webviewId == 'todomd.webView' && webviewSection == 'task'"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "todomd.view.sort.none",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.sort.priority",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.sort.dueDate",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.toggleFlat",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.toggleTree",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.hideCompleted",
+          "when": "false"
+        },
+        {
+          "command": "todomd.view.showCompleted",
+          "when": "false"
+        },
+        {
+          "command": "todomd.toggle",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setPriority",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setDue",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setContext",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setProject",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setTag",
+          "when": "todomd.isTodoFile && todomd.isTaskLine"
         }
       ]
     },
