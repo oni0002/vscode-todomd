@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { Config } from '../core/config';
+import { addTaskUnderHeading } from '../core/add-task';
 import { isTodoFilePath, resolveTodoPath } from '../shared/file-matcher';
 import { closeTask, openTask } from './task-edit';
 
@@ -19,4 +20,15 @@ export async function setTaskCompleted(config: Config, line: number, completed: 
     if (!editor) { return; }
     if (completed) { await closeTask(editor, line, config.recordCompletionDate); }
     else { await openTask(editor, line); }
+}
+
+/** 見出しの節の末尾に、入力されたタイトルのタスクを足す。 */
+export async function addTaskToHeading(config: Config, heading: string): Promise<void> {
+    const title = await vscode.window.showInputBox({ prompt: `New task in "${heading}"`, placeHolder: 'Task title' });
+    if (!title) { return; }
+    const editor = await ensureTodoEditor(config);
+    if (!editor) { return; }
+    const text = addTaskUnderHeading(editor.document.getText(), heading, title);
+    if (text === undefined) { return; }
+    await editor.edit(b => b.replace(new vscode.Range(0, 0, editor.document.lineCount, 0), text));
 }

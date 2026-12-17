@@ -5,6 +5,7 @@ const ICON = {
     calendar: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 3v8h10V5H3zm1-4h1v2H4V1zm7 0h1v2h-1V1z"/></svg>',
     check: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M14.431 3.323l-8.47 10-.79-.036-3.35-4.77.818-.574 2.978 4.24 8.051-9.506.763.646z"/></svg>',
     key: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2 3h12v2H2V3zm0 4h12v2H2V7zm0 4h8v2H2v-2z"/></svg>',
+    add: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M7.5 2h1v5.5H14v1H8.5V14h-1V8.5H2v-1h5.5V2z"/></svg>',
     chevron: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M10.072 8.024L5.715 3.667l.618-.62L11 7.716v.618L6.333 13l-.618-.619 4.357-4.357z"/></svg>',
 };
 const KINDS = [
@@ -117,7 +118,12 @@ function rowEl(n, depth) {
         twisty.onclick = e => { e.stopPropagation(); toggleCollapse(n); };
     }
     if (n.group) {
-        row.append(twisty, el('span', 'text', n.label), el('span', 'spacer'), ...(n.desc ? [el('span', 'count', n.desc)] : []));
+        const add = el('button', 'add');
+        add.title = 'Add Task';
+        add.setAttribute('aria-label', 'Add Task');
+        add.append(icon('add'));
+        add.onclick = e => { e.stopPropagation(); vscode.postMessage({ type: 'addToGroup', heading: n.label }); };
+        row.append(twisty, el('span', 'text', n.label), el('span', 'spacer'), add, ...(n.desc ? [el('span', 'count', n.desc)] : []));
         row.onclick = () => { focusKey = n.key; toggleCollapse(n); };
         return row;
     }
@@ -209,7 +215,7 @@ function showPopSoon(row, n) {
     clearTimeout(hideTimer);
     clearTimeout(showTimer);
     const meta = [];
-    if (n.due) { meta.push(['calendar', n.due]); }
+    if (n.due) { meta.push(['calendar', n.due, n.overdue]); }
     if (n.completedAt) { meta.push(['check', n.completedAt]); }
     meta.push(...n.meta.map(t => ['key', t]));
     const textEl = row.querySelector('.text');
@@ -228,7 +234,7 @@ function showPopSoon(row, n) {
         if (pills.length) { const p = el('div', 'pills'); pills.forEach(t => p.append(el('span', 'pill', t))); pop.append(p); }
         if (meta.length) {
             const m = el('div', 'meta');
-            meta.forEach(([name, text]) => { const r = el('div', 'metarow'); r.append(icon(name), text); m.append(r); });
+            meta.forEach(([name, text, late]) => { const r = el('div', `metarow${late ? ' overdue' : ''}`); r.append(icon(name), text); m.append(r); });
             pop.append(m);
         }
         if (n.notes.length) {

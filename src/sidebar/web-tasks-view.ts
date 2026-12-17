@@ -7,7 +7,7 @@ import { describeDate, isOverdue } from '../shared/date-utils';
 import { isFilterActive, Filter } from './filters';
 import { ViewState } from './view-state';
 import { VisibleEntry, countIncomplete, groupByHeading, hasMultipleHeadings, isGroup, visibleTree } from './visible-tree';
-import { setTaskCompleted } from '../editor/todo-editor';
+import { addTaskToHeading, setTaskCompleted } from '../editor/todo-editor';
 
 /** 検索・絞り込み・タスク一覧をすべてWebviewで描画するサイドバー */
 export function setupWebTasksView(context: vscode.ExtensionContext, config: Config, store: TodoStore, state: ViewState): void {
@@ -139,6 +139,9 @@ class WebTasksProvider implements vscode.WebviewViewProvider {
                 break;
             case 'toggle':
                 if (isLine && typeof msg.done === 'boolean') { await setTaskCompleted(this.config, line, msg.done); }
+                break;
+            case 'addToGroup':
+                if (typeof msg.heading === 'string' && msg.heading) { await addTaskToHeading(this.config, msg.heading); }
                 break;
             case 'openUrl':
                 if (typeof msg.url === 'string' && /^https?:\/\//i.test(msg.url)) {

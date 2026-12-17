@@ -57,6 +57,9 @@ input:focus, button:focus-visible { outline: 1px solid var(--vscode-focusBorder)
 /* 幅が狭いときはタイトルを優先して日付を省く */
 @media (max-width: 240px) { .desc { display: none; } }
 .desc { flex: none; color: var(--vscode-descriptionForeground); font-size: .9em; }
+.add { display: none; flex: none; width: 20px; height: 20px; padding: 0; margin-right: 2px; border: none; border-radius: 4px; cursor: pointer; align-items: center; justify-content: center; color: var(--vscode-icon-foreground); background: transparent; }
+.add:hover { background: var(--vscode-toolbar-hoverBackground); }
+.row.group:hover .add, .row.group:focus-within .add { display: flex; }
 .desc.overdue { color: var(--vscode-todomd-overdue, #d00); }
 
 #message { padding: 12px; color: var(--vscode-descriptionForeground); }
@@ -80,6 +83,7 @@ a:hover { color: var(--vscode-textLink-activeForeground); }
 #pop .metarow { display: flex; align-items: center; gap: 6px; }
 #pop .metarow svg { flex: none; }
 #pop .title .prio { margin: 0 0 0 4px; padding: 0 6px; border-radius: 10px; font-size: 1em; line-height: inherit; vertical-align: baseline; }
-#pop .metarow { margin: 6px 0; }
+#pop .metarow { margin: 6px 0; line-height: 20px; }
+#pop .metarow.overdue { color: var(--vscode-todomd-overdue, #d00); }
 #pop .meta { color: var(--vscode-descriptionForeground); }
 #pop hr { border: none; border-top: 1px solid var(--vscode-editorHoverWidget-border); margin: 6px 0; }
