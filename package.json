@@ -391,45 +391,45 @@
         "id": "todomd.priorityA",
         "description": "Color for (A) priority",
         "defaults": {
-          "dark": "#ff5555",
-          "light": "#d00000",
-          "highContrast": "#ff5555"
+          "dark": "editorError.foreground",
+          "light": "editorError.foreground",
+          "highContrast": "editorError.foreground"
         }
       },
       {
         "id": "todomd.priorityB",
         "description": "Color for (B) priority",
         "defaults": {
-          "dark": "#ffb86c",
-          "light": "#ff8800",
-          "highContrast": "#ffb86c"
+          "dark": "editorWarning.foreground",
+          "light": "editorWarning.foreground",
+          "highContrast": "editorWarning.foreground"
         }
       },
       {
         "id": "todomd.priorityC",
         "description": "Color for (C) priority",
         "defaults": {
-          "dark": "#f1fa8c",
-          "light": "#aaaa00",
-          "highContrast": "#f1fa8c"
+          "dark": "editorInfo.foreground",
+          "light": "editorInfo.foreground",
+          "highContrast": "editorInfo.foreground"
         }
       },
       {
         "id": "todomd.overdue",
         "description": "Color for overdue due dates",
         "defaults": {
-          "dark": "#ff5555",
-          "light": "#d00000",
-          "highContrast": "#ff5555"
+          "dark": "editorError.foreground",
+          "light": "editorError.foreground",
+          "highContrast": "editorError.foreground"
         }
       },
       {
         "id": "todomd.priority",
         "description": "Color for other priorities (D-Z)",
         "defaults": {
-          "dark": "#c6fc86",
-          "light": "#6b8e23",
-          "highContrast": "#c6fc86"
+          "dark": "descriptionForeground",
+          "light": "descriptionForeground",
+          "highContrast": "descriptionForeground"
         }
       }
     ],
