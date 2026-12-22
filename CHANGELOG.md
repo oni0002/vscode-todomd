@@ -1,5 +1,12 @@
 # Change Log
 
+## [0.1.3] - 2026-12-22
+
+- Color `+project`/`@context`/`#tag` and `key:value` with semantic tokens, so they follow the theme (metadata uses the comment color); remove `todomd.marker` and `todomd.metadata` colors
+- Priority and overdue colors default to the theme's error/warning/info colors
+- Priority shown as colored text instead of a pill
+- Relative dates shortened to `+3d` / `-5d` / `12d ago`
+
 ## [0.1.2] - 2026-12-17
 
 - Status bar no longer uses a warning background for overdue tasks
