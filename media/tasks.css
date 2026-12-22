@@ -44,13 +44,11 @@ input:focus, button:focus-visible { outline: 1px solid var(--vscode-focusBorder)
 }
 .text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .row.done .text { text-decoration: line-through; opacity: .6; }
-.prio {
-    flex: none; margin-right: 6px; min-width: 16px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--c, color-mix(in srgb, var(--vscode-foreground) 45%, transparent)); text-align: center; font-size: .8em; line-height: 12px; border-radius: 10px;
-    color: var(--vscode-foreground); background: transparent;
-}
-.prio.pA { --c: var(--vscode-todomd-priorityA); }
-.prio.pB { --c: var(--vscode-todomd-priorityB); }
-.prio.pC { --c: var(--vscode-todomd-priorityC); }
+.prio { flex: none; margin-right: 6px; font-weight: normal; color: var(--vscode-todomd-priority); }
+.prio.pA, .prio.pB, .prio.pC { font-weight: bold; }
+.prio.pA { color: var(--vscode-todomd-priorityA); }
+.prio.pB { color: var(--vscode-todomd-priorityB); }
+.prio.pC { color: var(--vscode-todomd-priorityC); }
 .spacer { flex: 1; min-width: 8px; }
 .count { flex: none; min-width: 18px; padding: 0 5px; box-sizing: border-box; text-align: center; font-size: 11px; line-height: 18px; border-radius: 9px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
 /* 幅が狭いときはタイトルを優先して日付を省く */
@@ -82,7 +80,7 @@ a:hover { color: var(--vscode-textLink-activeForeground); }
 #pop .metarow { display: flex; align-items: center; gap: 6px; }
 /* 日本語フォントの行ボックスで数字が下寄りになるぶん、アイコンも下げて中心を合わせる */
 #pop .metarow svg { flex: none; position: relative; top: 3px; }
-#pop .title .prio { font-weight: normal; margin: 0 0 0 4px; padding: 0 6px; border-radius: 10px; font-size: 1em; line-height: inherit; vertical-align: baseline; }
+#pop .title .prio { margin: 0 0 0 6px; }
 #pop .metarow { margin: 6px 0; line-height: 20px; }
 #pop .metarow.overdue { color: var(--vscode-todomd-overdue, var(--vscode-editorError-foreground)); }
 #pop .meta { color: var(--vscode-descriptionForeground); }

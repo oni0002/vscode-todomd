@@ -138,7 +138,7 @@ function rowEl(n, depth) {
     row.append(el('span', 'text', n.label));
     row.append(el('span', 'spacer'));
     if (n.priority) {
-        const p = el('span', `prio${'ABC'.includes(n.priority) ? ` p${n.priority}` : ''}`, n.priority);
+        const p = el('span', `prio${'ABC'.includes(n.priority) ? ` p${n.priority}` : ''}`, `(${n.priority})`);
         p.title = `Priority ${n.priority}`;
         row.append(p);
     }
@@ -225,8 +225,7 @@ function showPopSoon(row, n) {
     showTimer = setTimeout(() => {
         const title = el('div', 'title', n.label);
         if (n.priority) {
-            const p = el('span', `prio${'ABC'.includes(n.priority) ? ` p${n.priority}` : ''}`, n.priority);
-            p.style.marginLeft = '6px';
+            const p = el('span', `prio${'ABC'.includes(n.priority) ? ` p${n.priority}` : ''}`, `(${n.priority})`);
             title.append(p);
         }
         pop.replaceChildren(title);
