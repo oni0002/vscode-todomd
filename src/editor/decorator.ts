@@ -1,21 +1,15 @@
 import * as vscode from 'vscode';
 import { Config } from '../core/config';
-import {
-    PROJECT_PATTERN, CONTEXT_PATTERN, TAG_PATTERN, META_PATTERN,
-    TASK_LINE_PATTERN, COMPLETED_TASK_PATTERN,
-    DUE_KEY, isStandardMetaKey,
-} from '../shared/constants';
+import { Span, scanHighlights } from '../core/highlight';
 import { isTodoEditor } from '../shared/file-matcher';
 import { debounce } from '../shared/debounce';
-import { isOverdue } from '../shared/date-utils';
 
+// +project/@context/#tag と key:value の色は、テーマに追従するセマンティックトークンで付ける(semantic-tokens.ts)
 type DecorationKey =
-    | 'marker' | 'meta' | 'completed'
+    | 'completed'
     | 'priorityA' | 'priorityB' | 'priorityC' | 'priorityDefault' | 'overdue';
 
 const DECORATION_DEFS: Record<DecorationKey, vscode.DecorationRenderOptions> = {
-    marker:        { color: new vscode.ThemeColor('todomd.marker') },
-    meta:          { color: new vscode.ThemeColor('todomd.metadata') },
     completed:     { textDecoration: 'line-through', opacity: '0.5' },
     priorityA:     { color: new vscode.ThemeColor('todomd.priorityA'), fontWeight: 'bold' },
     priorityB:     { color: new vscode.ThemeColor('todomd.priorityB'), fontWeight: 'bold' },
@@ -76,80 +70,21 @@ export class Decorator implements vscode.Disposable {
         if (!isTodoEditor(editor, this.config.todoFile)) {return;}
 
         const doc = editor.document;
-        const allowedKeys = this.config.metadataKeys || [];
+        const lines = Array.from({ length: doc.lineCount }, (_, i) => doc.lineAt(i).text);
+        const h = scanHighlights(lines, this.config.metadataKeys || []);
 
-        const markerDecs: vscode.DecorationOptions[] = [];
-        const metaDecs: vscode.DecorationOptions[] = [];
-        const overdueDecs: vscode.DecorationOptions[] = [];
-        const completedDecs: vscode.DecorationOptions[] = [];
-        const priorityA: vscode.DecorationOptions[] = [];
-        const priorityB: vscode.DecorationOptions[] = [];
-        const priorityC: vscode.DecorationOptions[] = [];
-        const priorityDefault: vscode.DecorationOptions[] = [];
-
-        const rangeOf = (line: number, start: number, end: number) =>
-            new vscode.Range(line, start, line, end);
-
-        let inCodeBlock = false;
-        for (let i = 0; i < doc.lineCount; i++) {
-            const { text } = doc.lineAt(i);
-
-            if (/^\s*```/.test(text)) { inCodeBlock = !inCodeBlock; continue; }
-            if (inCodeBlock) { continue; }
-
-            const taskMatch = text.match(TASK_LINE_PATTERN);
-            if (!taskMatch) { continue; }
-
-            if (COMPLETED_TASK_PATTERN.test(text)) {
-                completedDecs.push({ range: doc.lineAt(i).range });
-            }
-
-            const contentStart = taskMatch[0].length;
-            const content = text.substring(contentStart);
-
-            const priorityMatch = content.match(/^\s*(\([A-Z]\))/);
-            if (priorityMatch) {
-                const fn = priorityMatch[1];
-                const pStart = contentStart + priorityMatch[0].indexOf(fn);
-                const range = rangeOf(i, pStart, pStart + fn.length);
-                const char = fn[1];
-                if (char === 'A') { priorityA.push({ range }); }
-                else if (char === 'B') { priorityB.push({ range }); }
-                else if (char === 'C') { priorityC.push({ range }); }
-                else { priorityDefault.push({ range }); }
-            }
-
-            for (const m of text.matchAll(PROJECT_PATTERN)) {
-                markerDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
-            }
-            for (const m of text.matchAll(CONTEXT_PATTERN)) {
-                markerDecs.push({ range: rangeOf(i, m.index, m.index + m[0].length) });
-            }
-            for (const m of text.matchAll(TAG_PATTERN)) {
-                const hashIndex = m[0].indexOf('#');
-                markerDecs.push({ range: rangeOf(i, m.index + hashIndex, m.index + m[0].length) });
-            }
-            for (const m of text.matchAll(META_PATTERN)) {
-                const [key, value] = m[0].split(':');
-                if (!isStandardMetaKey(key) && !allowedKeys.includes(key)) { continue; }
-                const range = rangeOf(i, m.index, m.index + m[0].length);
-                if (key === DUE_KEY && value && isOverdue(value)) {
-                    overdueDecs.push({ range });
-                } else {
-                    metaDecs.push({ range });
-                }
-            }
-        }
+        const ranges = (spans: Span[]): vscode.DecorationOptions[] =>
+            spans.map(s => ({ range: new vscode.Range(s.line, s.start, s.line, s.end) }));
+        const priority = (pick: (letter: string) => boolean) =>
+            ranges(h.priorities.filter(p => pick(p.letter)).map(p => p.span));
 
         const decsMap: Record<DecorationKey, vscode.DecorationOptions[]> = {
-            marker:          markerDecs,
-            meta:            metaDecs,
-            completed:       completedDecs,
-            priorityA,
-            priorityB,
-            priorityC,
-            priorityDefault,
-            overdue:         overdueDecs,
+            completed:       ranges(h.completed),
+            priorityA:       priority(l => l === 'A'),
+            priorityB:       priority(l => l === 'B'),
+            priorityC:       priority(l => l === 'C'),
+            priorityDefault: priority(l => !'ABC'.includes(l)),
+            overdue:         ranges(h.overdue),
         };
         for (const key of Object.keys(decsMap) as DecorationKey[]) {
             editor.setDecorations(this.types[key], decsMap[key]);

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { Config } from './core/config';
 import { TodoStore } from './core/todo-store';
 import { setupDecorator } from './editor/decorator';
+import { setupSemanticTokens } from './editor/semantic-tokens';
 import { setupCompletion } from './editor/completion';
 import { setupEditorCommands } from './editor/commands';
 import { setupContextKeys } from './editor/context-keys';
@@ -20,6 +21,7 @@ export function activate(context: vscode.ExtensionContext) {
     setupContextKeys(context, configStore);
     setupEditorCommands(context, todoStore, configStore);
     setupDecorator(context, configStore);
+    setupSemanticTokens(context, configStore);
     setupCompletion(context, todoStore, configStore);
     setupFileWatcher(context, configStore, todoStore);
     setupViewCommands(context, viewState, configStore, todoStore);

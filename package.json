@@ -388,24 +388,6 @@
     },
     "colors": [
       {
-        "id": "todomd.marker",
-        "description": "Color for +projects, @contexts and #tags",
-        "defaults": {
-          "dark": "terminal.ansiCyan",
-          "light": "terminal.ansiCyan",
-          "highContrast": "terminal.ansiCyan"
-        }
-      },
-      {
-        "id": "todomd.metadata",
-        "description": "Color for due:/completed: and other key:value pairs",
-        "defaults": {
-          "dark": "descriptionForeground",
-          "light": "descriptionForeground",
-          "highContrast": "descriptionForeground"
-        }
-      },
-      {
         "id": "todomd.priorityA",
         "description": "Color for (A) priority",
         "defaults": {
@@ -482,7 +464,35 @@
         "key": "alt+t",
         "when": "editorTextFocus && todomd.isTodoFile"
       }
-    ]
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "todoMarker",
+        "description": "+project, @context and #tag in the todo file"
+      },
+      {
+        "id": "todoMeta",
+        "description": "key:value metadata (e.g. due:) in the todo file"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "markdown",
+        "scopes": {
+          "todoMarker": [
+            "entity.name.tag"
+          ],
+          "todoMeta": [
+            "comment"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[markdown]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
