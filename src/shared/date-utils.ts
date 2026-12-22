@@ -28,17 +28,16 @@ export function getRelativeDate(dateStr: string): string {
         return 'Today';
     }
     const sign = diffDays > 0 ? '+' : '';
-    const unit = Math.abs(diffDays) === 1 ? 'day' : 'days';
-    return `${sign}${diffDays} ${unit}`;
+    return `${sign}${diffDays}d`;
 }
 
-/** 右側に出す日付表示。完了日は過去の日付なので「N days ago」の形にする */
+/** 右側に出す日付表示。完了日は過去の日付なので「Nd ago」の形にする */
 export function describeDate(dateStr: string, completed: boolean, iso: boolean): string {
     if (iso) { return dateStr; }
     const relative = getRelativeDate(dateStr);
     if (!completed || !relative.startsWith('-')) { return relative; }
-    const days = Number(relative.split(' ')[0].slice(1));
-    return days === 1 ? 'Yesterday' : `${days} days ago`;
+    const days = Number(relative.slice(1, -1));
+    return days === 1 ? 'Yesterday' : `${days}d ago`;
 }
 
 export function formatDate(d: Date): string {

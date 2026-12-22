@@ -14,14 +14,14 @@ suite('getFormattedDuePresets', () => {
 suite('describeDate', () => {
     const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return formatDate(d); };
 
-    test('completed dates read as "N days ago"', () => {
+    test('completed dates read as "Nd ago"', () => {
         assert.strictEqual(describeDate(daysAgo(0), true, false), 'Today');
         assert.strictEqual(describeDate(daysAgo(1), true, false), 'Yesterday');
-        assert.strictEqual(describeDate(daysAgo(11), true, false), '11 days ago');
+        assert.strictEqual(describeDate(daysAgo(11), true, false), '11d ago');
     });
 
     test('due dates and iso format are unchanged', () => {
-        assert.strictEqual(describeDate(daysAgo(3), false, false), '-3 days');
+        assert.strictEqual(describeDate(daysAgo(3), false, false), '-3d');
         assert.strictEqual(describeDate('2026-12-05', true, true), '2026-12-05');
     });
 });
